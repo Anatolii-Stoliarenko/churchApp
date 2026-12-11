@@ -140,8 +140,6 @@ export class ReservationService {
                     place,
                     type: request.type,
                     comments: request.comments,
-                    status,
-                    user,
                 };
                 this._store.dispatch(ReservationActions.addReservations({ reservation }));
             }

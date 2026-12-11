@@ -9,7 +9,8 @@
     "build": "node tools/version-replacer.js production && ng build",
     "build:mock": "node tools/version-replacer.js mock && ng build --configuration mock-production",
     "watch": "ng build --watch --configuration development",
-    "format": "prettier --write \"src/**/*.{ts,html,scss}\""
+    "format": "prettier --write \"src/**/*.{ts,html,scss}\"",
+    "api:types": "node tools/api-types.js"
   },
   "private": true,
   "dependencies": {

@@ -79,7 +79,8 @@ export class AdminPage implements OnInit {
             const u = r.user;
             if (!u?.id) continue;
             // Without the users endpoint, people are derived from reservations.
-            const row = rows.get(u.id) ?? (this.accounts.supported() ? undefined : empty(u.id, u.name || u.email || '', u.email ?? '', u.role));
+            const row =
+                rows.get(u.id) ?? (this.accounts.supported() ? undefined : empty(u.id, u.name || u.email || '', u.email ?? '', u.role ?? UserRole.USER));
             if (!row) continue;
             row.total++;
             if (r.status !== ReservationStatus.APPROVED) row.pending++;

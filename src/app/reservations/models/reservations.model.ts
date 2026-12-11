@@ -1,81 +1,45 @@
-import { UserInterface, UserRole } from '../../auth/models/auth.model';
+import { ApiRequest, Schemas } from '../../core/api/api.types';
 
-/** Values as stored by reservation-api – do not rename, the backend compares these strings. */
-export enum PlaceType {
-    BALKON = 'Balkon',
-    DUZA_KAPLICA = 'Duża kaplica',
-    MALA_KAPLICA = 'Mała kaplica',
-    KACHETYCZNE = 'Katechetyczne',
-    HARCOWKA = 'Harcówka',
-}
+/** Values come from the API contract; the names are kept for readable code. */
+export const PlaceType = {
+    BALKON: 'Balkon',
+    DUZA_KAPLICA: 'Duża kaplica',
+    MALA_KAPLICA: 'Mała kaplica',
+    KACHETYCZNE: 'Katechetyczne',
+    HARCOWKA: 'Harcówka',
+} as const satisfies Record<string, Schemas['Place']>;
+export type PlaceType = Schemas['Place'];
 
-export enum ReservationStatus {
-    PENDING = 'Pending',
-    APPROVED = 'Approved',
-}
+export const ReservationStatus = {
+    PENDING: 'Pending',
+    APPROVED: 'Approved',
+} as const satisfies Record<string, Schemas['Status']>;
+export type ReservationStatus = Schemas['Status'];
 
-export enum ReservationType {
-    PL = 'PL',
-    UA = 'UA',
-    OTHER = 'Other',
-}
+export const ReservationType = {
+    PL: 'PL',
+    UA: 'UA',
+    OTHER: 'Other',
+} as const satisfies Record<string, Schemas['ReservationType']>;
+export type ReservationType = Schemas['ReservationType'];
 
 /** Display order of rooms in the schedule. */
 export const PLACES: PlaceType[] = [PlaceType.DUZA_KAPLICA, PlaceType.MALA_KAPLICA, PlaceType.BALKON, PlaceType.KACHETYCZNE, PlaceType.HARCOWKA];
 export const TYPES: ReservationType[] = [ReservationType.PL, ReservationType.UA, ReservationType.OTHER];
 export const STATUSES: ReservationStatus[] = [ReservationStatus.APPROVED, ReservationStatus.PENDING];
 
-export interface UserModel {
-    id: string;
-    name: string;
-    /** Omitted by the API for guests. */
-    email?: string;
-    phone?: string;
-    contactEmail?: string;
-    role: UserRole | string;
-}
+/** Author copy kept in a reservation; e-mail is omitted for guests. */
+export type UserModel = Schemas['Author'];
 
-/** POST /reservations body. */
-export interface CreateReservationModel {
-    date: string;
-    startHour: string;
-    endHour: string;
-    place: PlaceType;
-    user: UserInterface;
-    comments?: string;
-    status?: ReservationStatus;
-    type?: ReservationType;
-}
+/** POST /reservations body; author and status come from the token. */
+export type CreateReservationModel = ApiRequest<'/reservations', 'post'>;
 
-/** Reservation as returned by GET /reservations. */
-export interface FetchedReservationModel {
-    id: string;
-    date: string;
-    startHour: string;
-    endHour: string;
-    place: PlaceType;
-    user: UserModel;
-    createdAt: string;
-    updatedAt: string;
-    comments?: string;
-    status?: ReservationStatus;
-    type?: ReservationType;
-}
-
+/** Reservation as returned by the API. */
+export type FetchedReservationModel = Schemas['Reservation'];
 export type ReservationModel = FetchedReservationModel;
 
 /** PATCH /reservations/:id body. */
-export interface updateReservationInterface {
-    id?: string;
-    user?: UserModel;
-    date?: string;
-    startHour?: string;
-    endHour?: string;
-    place?: PlaceType;
-    comments?: string;
-    status?: ReservationStatus;
-    type?: ReservationType;
-}
+export type updateReservationInterface = ApiRequest<'/reservations/{id}', 'patch'>;
 
 /** Form value of the booking wizard (one request per room and week is sent to the API). */
 export interface BookingRequest {
@@ -96,29 +60,21 @@ export interface BookingConflict {
     endHour: string;
 }
 
-export interface ResponseReservationModel {
-    reservations: FetchedReservationModel[];
-    message: string;
-    /** Only in paged responses (?limit=). */
-    total?: number;
-    hasMore?: boolean;
-}
+export type ResponseReservationModel = Schemas['ReservationList'];
 
 /** Query of the paged list (GET /reservations?limit=). */
 export interface ReservationListQuery {
     from?: string;
     to?: string;
     order?: 'asc' | 'desc';
-    place?: string[];
-    type?: string[];
-    status?: string[];
+    place?: PlaceType[];
+    type?: ReservationType[];
+    status?: ReservationStatus[];
     mine?: boolean;
     q?: string;
 }
 
-export interface ApiResponse {
-    message: string;
-}
+export type ApiResponse = Schemas['Message'];
 
 export interface DayReservations {
     date: string;

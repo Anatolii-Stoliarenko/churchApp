@@ -1,64 +1,24 @@
+import { ApiBody, ApiRequest, Schemas } from '../../core/api/api.types';
+
 export type AuthMode = 'register' | 'login';
 
-export enum UserRole {
-    ADMIN = 'admin',
-    MODERATOR = 'moderator',
-    USER = 'user',
-}
+export const UserRole = {
+    ADMIN: 'admin',
+    MODERATOR: 'moderator',
+    USER: 'user',
+} as const satisfies Record<string, Schemas['Role']>;
+export type UserRole = Schemas['Role'];
 
-export interface UserInterface {
-    id?: string;
-    email: string;
-    name?: string;
-    role?: UserRole;
-    password?: string;
-}
+export type LoginInterface = ApiRequest<'/login', 'post'>;
+export type RegisterInterface = ApiRequest<'/register', 'post'>;
 
-export interface LoginInterface {
-    email: string;
-    password: string;
-}
-
-export interface RegisterInterface {
-    name: string;
-    email: string;
-    password: string;
-}
-
-export interface CurrentUserInterface {
-    id: string;
-    email: string;
-    name: string;
-    role: UserRole;
-}
-
-export interface LoginResponse {
-    token: string;
-    user: CurrentUserInterface;
-    message: string;
-}
+/** Logged-in user kept in the session. */
+export type CurrentUserInterface = Schemas['SessionUser'];
+export type LoginResponse = Schemas['LoginResponse'];
 
 /** Account as returned by GET /users (admin only). */
-export interface UserAccount {
-    id: string;
-    name: string;
-    email: string;
-    role: UserRole;
-    phone?: string | null;
-    contactEmail?: string | null;
-    status?: string;
-    lockUntil?: string | null;
-    lastLogin?: string | null;
-    createdAt?: string;
-}
-
-export interface UsersResponse {
-    users: UserAccount[];
-    message: string;
-}
+export type UserAccount = Schemas['User'];
+export type UsersResponse = ApiBody<'/users', 'get', 200>;
 
 /** PATCH /users/:id body: blockDays 0 unblocks. */
-export interface UpdateUserPayload {
-    role?: UserRole;
-    blockDays?: number;
-}
+export type UpdateUserPayload = ApiRequest<'/users/{id}', 'patch'>;
