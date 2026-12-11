@@ -1,0 +1,71 @@
+<button
+    type="button"
+    class="btn btn--icon trigger"
+    [attr.aria-label]="'settings.open' | t"
+    [attr.aria-expanded]="open()"
+    aria-controls="settings-panel"
+    (click)="toggle()"
+>
+    <app-icon name="settings" />
+</button>
+
+@if (open()) {
+    <section id="settings-panel" class="panel" role="dialog" [attr.aria-label]="'settings.title' | t">
+        <h2 class="panel__title">{{ 'settings.title' | t }}</h2>
+
+        <div class="group">
+            <span class="group__label">{{ 'settings.theme' | t }}</span>
+            <div class="segmented segmented--full" role="group" [attr.aria-label]="'settings.theme' | t">
+                @for (mode of modes; track mode.id) {
+                    <button type="button" [attr.aria-pressed]="theme.mode() === mode.id" (click)="setMode(mode.id)">
+                        <app-icon [name]="mode.icon" [size]="16" />
+                        {{ mode.label | t }}
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="group">
+            <span class="group__label">{{ 'settings.accent' | t }}</span>
+            <div class="swatches" role="radiogroup" [attr.aria-label]="'settings.accent' | t">
+                @for (accent of accents; track accent) {
+                    <button
+                        type="button"
+                        class="swatch"
+                        role="radio"
+                        [attr.aria-checked]="theme.accent() === accent"
+                        [attr.aria-label]="'accents.' + accent | t"
+                        [attr.title]="'accents.' + accent | t"
+                        [style.--swatch]="theme.swatch(accent)"
+                        (click)="setAccent(accent)"
+                    >
+                        @if (theme.accent() === accent) {
+                            <app-icon name="check" [size]="16" [stroke]="3" />
+                        }
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="group">
+            <span class="group__label">{{ 'settings.language' | t }}</span>
+            <div class="segmented segmented--full" role="group" [attr.aria-label]="'settings.language' | t">
+                @for (language of languages; track language.code) {
+                    <button type="button" [attr.aria-pressed]="i18n.lang() === language.code" (click)="setLanguage(language.code)">
+                        {{ language.label }}
+                    </button>
+                }
+            </div>
+        </div>
+
+        <footer class="panel__footer">
+            <span>{{ 'settings.version' | t: { version } }}</span>
+            @if (mock) {
+                <button type="button" class="btn btn--sm btn--ghost" (click)="resetMockData()">
+                    <app-icon name="database" [size]="16" />
+                    {{ 'settings.mockMode' | t }} · reset
+                </button>
+            }
+        </footer>
+    </section>
+}

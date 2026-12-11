@@ -1,0 +1,123 @@
+@let r = reservation();
+
+<div class="head">
+    <span class="badge" [class.badge--approved]="isApproved()" [class.badge--pending]="!isApproved()">
+        {{ r.status ?? Status.PENDING | tv: 'status' }}
+    </span>
+    <button type="button" class="btn btn--icon btn--ghost" (click)="close.emit()" [attr.aria-label]="'common.close' | t">
+        <app-icon name="close" [size]="18" />
+    </button>
+</div>
+
+@if (!editing()) {
+    <div class="title">
+        <h2>{{ r.comments || ('details.noComment' | t) }}</h2>
+        <span class="muted">{{ r.startHour }}–{{ r.endHour }} · {{ r.place | tv: 'places' }}</span>
+    </div>
+
+    <dl class="facts">
+        <dt>{{ 'details.date' | t }}</dt>
+        <dd>{{ formatDate(r.date) }}</dd>
+        <dt>{{ 'types.label' | t }}</dt>
+        <dd class="with-dot"><span class="type-dot" [class]="'type-dot type-dot--' + (r.type ?? 'Other')"></span>{{ r.type ?? 'Other' | tv: 'types' }}</dd>
+        <dt>{{ 'details.reservator' | t }}</dt>
+        <dd>{{ r.user.name || '—' }}</dd>
+        <dt>{{ 'details.contact' | t }}</dt>
+        <dd>
+            @if (r.user.email) {
+                <a [href]="'mailto:' + r.user.email">{{ r.user.email }}</a>
+            } @else {
+                —
+            }
+        </dd>
+        <dt>{{ 'details.created' | t }}</dt>
+        <dd>{{ formatStamp(r.createdAt) }}</dd>
+        @if (r.updatedAt && r.updatedAt !== r.createdAt) {
+            <dt>{{ 'details.updated' | t }}</dt>
+            <dd>{{ formatStamp(r.updatedAt) }}</dd>
+        }
+    </dl>
+
+    @if (canManage()) {
+        <div class="actions">
+            @if (canModerate()) {
+                @if (isApproved()) {
+                    <button type="button" class="btn btn--block" (click)="setStatus(Status.PENDING)">{{ 'details.markPending' | t }}</button>
+                } @else {
+                    <button type="button" class="btn btn--primary btn--block" (click)="setStatus(Status.APPROVED)">
+                        <app-icon name="check" [size]="18" />
+                        {{ 'details.approve' | t }}
+                    </button>
+                }
+            }
+
+            <div class="type-switch">
+                <span class="label">{{ 'details.changeType' | t }}</span>
+                <div class="segmented" role="group" [attr.aria-label]="'details.changeType' | t">
+                    @for (type of types; track type) {
+                        <button type="button" [attr.aria-pressed]="(r.type ?? 'Other') === type" (click)="setType(type)">
+                            <span class="type-dot" [class]="'type-dot type-dot--' + type"></span>{{ type | tv: 'types' }}
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="row">
+                <button type="button" class="btn" (click)="startEdit()">
+                    <app-icon name="edit" [size]="16" />
+                    {{ 'common.edit' | t }}
+                </button>
+                <button type="button" class="btn btn--danger" (click)="remove()">
+                    <app-icon name="trash" [size]="16" />
+                    {{ 'common.delete' | t }}
+                </button>
+            </div>
+        </div>
+    }
+} @else if (form(); as f) {
+    <form class="edit" (ngSubmit)="saveEdit()">
+        <h2>{{ 'details.editTitle' | t }}</h2>
+        <label class="field">
+            {{ 'details.date' | t }}
+            <input class="input" type="date" name="date" [ngModel]="f.date" (ngModelChange)="patchForm({ date: $event })" required />
+        </label>
+        <div class="row">
+            <label class="field">
+                {{ 'booking.from' | t }}
+                <select class="select" name="start" [ngModel]="f.startHour" (ngModelChange)="patchForm({ startHour: $event })">
+                    @for (slot of slots; track slot) {
+                        <option [value]="slot">{{ slot }}</option>
+                    }
+                </select>
+            </label>
+            <label class="field">
+                {{ 'booking.to' | t }}
+                <select class="select" name="end" [ngModel]="f.endHour" (ngModelChange)="patchForm({ endHour: $event })">
+                    @for (slot of slots; track slot) {
+                        <option [value]="slot">{{ slot }}</option>
+                    }
+                    <option value="00:00">24:00</option>
+                </select>
+            </label>
+        </div>
+        <label class="field">
+            {{ 'details.place' | t }}
+            <select class="select" name="place" [ngModel]="f.place" (ngModelChange)="patchForm({ place: $event })">
+                @for (place of places; track place) {
+                    <option [value]="place">{{ place | tv: 'places' }}</option>
+                }
+            </select>
+        </label>
+        <label class="field">
+            {{ 'details.comment' | t }}
+            <input class="input" name="comments" [ngModel]="f.comments" (ngModelChange)="patchForm({ comments: $event })" maxlength="200" />
+        </label>
+        @if (editError()) {
+            <p class="notice notice--danger" role="alert"><app-icon name="alert" [size]="16" />{{ editError() }}</p>
+        }
+        <div class="row">
+            <button type="button" class="btn" (click)="editing.set(false)">{{ 'common.cancel' | t }}</button>
+            <button type="submit" class="btn btn--primary" [disabled]="!!editError()">{{ 'common.save' | t }}</button>
+        </div>
+    </form>
+}

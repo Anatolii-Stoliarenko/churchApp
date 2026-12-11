@@ -1,5 +1,7 @@
+/** `npm run start:localhost` – API running locally. */
 export const environment = {
     production: false,
     name: 'localhost',
-    apiBaseUrl: 'https://reservation-api-gamma.vercel.app', //'http://localhost:3000';
+    apiUrl: 'http://localhost:3000',
+    useMocks: false,
 };

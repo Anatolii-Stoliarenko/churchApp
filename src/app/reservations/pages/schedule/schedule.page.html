@@ -1,0 +1,54 @@
+<section class="page schedule" [class.has-details]="!!selected()">
+    <div class="main">
+        <header class="page-head">
+            <div>
+                <h1 class="title">{{ title() }}</h1>
+                <p class="page-head__sub">
+                    @if (loading() && !summary().total) { {{ 'common.loading' | t }} } @else { {{ 'schedule.summary' | t: { count: summary().total } }} @if
+                    (summary().pending) { · <span class="pending">{{ 'schedule.pendingCount' | t: { count: summary().pending } }}</span>
+                    } }
+                </p>
+            </div>
+            <div class="page-head__actions">
+                @if (!isToday()) {
+                <button type="button" class="btn btn--sm" (click)="goToday()">{{ 'common.today' | t }}</button>
+                }
+                <app-week-strip [selected]="selectedDay()" [busyDays]="busyDays()" (selectDay)="selectDay($event)" />
+            </div>
+        </header>
+
+        <div class="legend" aria-hidden="true">
+            @for (type of types; track type) {
+            <span><span class="type-dot" [class]="'type-dot type-dot--' + type"></span>{{ type | tv: 'types' }}</span>
+            }
+            <span><span class="pending-swatch"></span>{{ 'status.Pending' | t }}</span>
+            @if (!isPast()) {
+            <span class="legend__hint">{{ (user() ? 'schedule.hint' : 'schedule.hintGuest') | t }}</span>
+            }
+        </div>
+
+        <app-day-grid
+            [day]="selectedDay()"
+            [reservations]="dayReservations()"
+            [selectedId]="selected()?.id ?? null"
+            [bookable]="!isPast()"
+            (pick)="open($event)"
+            (pickSlot)="bookSlot($event)"
+        />
+
+        @if (!loading() && !summary().total) {
+        <p class="empty muted">
+            {{ 'schedule.empty' | t }} @if (!isPast()) {
+            <a [routerLink]="['/book']" [queryParams]="{ date: selectedDay() }">{{ 'nav.book' | t }}</a>
+            }
+        </p>
+        }
+    </div>
+
+    @if (selected(); as reservation) {
+    <div class="backdrop" (click)="closeDetails()" aria-hidden="true"></div>
+    <aside class="details card" [attr.aria-label]="'details.title' | t">
+        <app-reservation-details [reservation]="reservation" [user]="user()" (close)="closeDetails()" />
+    </aside>
+    }
+</section>

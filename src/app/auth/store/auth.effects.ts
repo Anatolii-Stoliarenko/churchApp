@@ -1,54 +1,46 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-
-import { catchError, map, mergeMap, of, tap } from 'rxjs';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { catchError, map, mergeMap, of, tap } from 'rxjs';
 
 import { AuthService } from '../services/auth.service';
 import * as AuthActions from './auth.actions';
-import { UtilsService } from '../../shared/services/utils.service';
-import { LocalStorageService } from '../../core/services/local-storage.service';
-import { SessionStorageService } from '../../core/services/session-storage.service';
+import { ToastService } from '../../core/services/toast.service';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { errorMessage } from '../../core/utils/error.utils';
 
 @Injectable()
 export class AuthEffects {
-    constructor(
-        private actions$: Actions,
-        private authService: AuthService,
-        private utilsService: UtilsService,
-        // private _localStorageService: LocalStorageService,
-        private readonly _sessionStorageService: SessionStorageService,
-        private router: Router,
-    ) {}
+    private readonly _actions$ = inject(Actions);
+    private readonly _auth = inject(AuthService);
+    private readonly _router = inject(Router);
+    private readonly _toast = inject(ToastService);
+    private readonly _i18n = inject(I18nService);
 
     login$ = createEffect(() =>
-        this.actions$.pipe(
+        this._actions$.pipe(
             ofType(AuthActions.login),
             mergeMap(action =>
-                this.authService.login(action.payload).pipe(
-                    map(response => {
-                        return AuthActions.loginSuccess({
-                            user: response.user,
-                            token: response.token,
-                            message: response.message,
-                        });
-                    }),
-                    catchError(error => of(AuthActions.loginFailure({ error: error }))),
+                this._auth.login(action.payload).pipe(
+                    map(response => AuthActions.loginSuccess({ user: response.user, token: response.token, message: response.message })),
+                    catchError(error => of(AuthActions.loginFailure({ error: errorMessage(error) }))),
                 ),
             ),
         ),
     );
 
+    /** `message` is empty when the session is restored after a reload – then no redirect and no toast. */
     loginSuccess$ = createEffect(
         () =>
-            this.actions$.pipe(
+            this._actions$.pipe(
                 ofType(AuthActions.loginSuccess),
                 tap(action => {
-                    this._sessionStorageService.setItem('currentUser', action.user);
-                    this._sessionStorageService.setItem('authToken', action.token);
-                    this.router.navigate(['/reservation']);
-                    const message = `${action.user.name} successfully logged in`;
-                    action.message ? this.utilsService.snackBarSuccess(message) : '';
+                    this._auth.saveSession(action.user, action.token);
+                    if (action.message) {
+                        const returnUrl = this._router.routerState.snapshot.root.queryParamMap.get('returnUrl');
+                        this._router.navigateByUrl(returnUrl?.startsWith('/') ? returnUrl : '/schedule');
+                        this._toast.success(this._i18n.t('toast.loggedIn', { name: action.user.name }));
+                    }
                 }),
             ),
         { dispatch: false },
@@ -56,41 +48,33 @@ export class AuthEffects {
 
     loginFailure$ = createEffect(
         () =>
-            this.actions$.pipe(
+            this._actions$.pipe(
                 ofType(AuthActions.loginFailure),
-                tap(action => {
-                    console.error(action.error);
-                    this.utilsService.snackBarError(action.error);
-                }),
+                tap(() => this._toast.error(this._i18n.t('toast.loginFailed'))),
             ),
         { dispatch: false },
     );
 
     logout$ = createEffect(
         () =>
-            this.actions$.pipe(
+            this._actions$.pipe(
                 ofType(AuthActions.logout),
-                tap(action => {
-                    this._sessionStorageService.clearSessionStorage();
-                    this.router.navigate(['/login']);
-                    this.utilsService.snackBarSuccess(`${action.message} logged out`);
+                tap(() => {
+                    this._auth.clearSession();
+                    this._router.navigate(['/login']);
+                    this._toast.info(this._i18n.t('toast.loggedOut'));
                 }),
             ),
         { dispatch: false },
     );
 
-    //   Register
     register$ = createEffect(() =>
-        this.actions$.pipe(
+        this._actions$.pipe(
             ofType(AuthActions.register),
             mergeMap(action =>
-                this.authService.register(action.payload).pipe(
-                    map(response => {
-                        return AuthActions.registerSuccess({
-                            message: response.message,
-                        });
-                    }),
-                    catchError(error => of(AuthActions.registerFailure({ error: error }))),
+                this._auth.register(action.payload).pipe(
+                    map(response => AuthActions.registerSuccess({ message: response.message })),
+                    catchError(error => of(AuthActions.registerFailure({ error: errorMessage(error) }))),
                 ),
             ),
         ),
@@ -98,13 +82,11 @@ export class AuthEffects {
 
     registerSuccess$ = createEffect(
         () =>
-            this.actions$.pipe(
+            this._actions$.pipe(
                 ofType(AuthActions.registerSuccess),
-                tap(action => {
-                    this.router.navigate(['/login']);
-                    const message = `${action.message}`;
-                    action.message ? this.utilsService.snackBarSuccess(message) : '';
-                    this.utilsService.greenConsole(message);
+                tap(() => {
+                    this._router.navigate(['/login']);
+                    this._toast.success(this._i18n.t('toast.registered'));
                 }),
             ),
         { dispatch: false },
@@ -112,12 +94,11 @@ export class AuthEffects {
 
     registerFailure$ = createEffect(
         () =>
-            this.actions$.pipe(
+            this._actions$.pipe(
                 ofType(AuthActions.registerFailure),
-                tap(action => {
-                    console.error(action.error);
-                    this.utilsService.snackBarError(`Registration failed`);
-                }),
+                tap(action =>
+                    this._toast.error(action.error ? `${this._i18n.t('toast.registerFailed')}: ${action.error}` : this._i18n.t('toast.registerFailed')),
+                ),
             ),
         { dispatch: false },
     );

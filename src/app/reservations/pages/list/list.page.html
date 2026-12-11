@@ -1,0 +1,113 @@
+<section class="page list">
+    <header class="page-head">
+        <div>
+            <h1>{{ 'list.title' | t }}</h1>
+            <p class="page-head__sub">{{ 'list.count' | t: { count: filtered().length } }}</p>
+        </div>
+        <div class="page-head__actions">
+            <label class="search">
+                <app-icon name="search" [size]="18" />
+                <input
+                    class="input"
+                    type="search"
+                    [placeholder]="'list.search' | t"
+                    [attr.aria-label]="'list.search' | t"
+                    [ngModel]="search()"
+                    (ngModelChange)="search.set($event)"
+                />
+            </label>
+            <button type="button" class="btn filters-toggle" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
+                <app-icon name="filter" [size]="16" />
+                {{ 'list.filters' | t }} @if (activeFilters()) {
+                <span class="count">{{ activeFilters() }}</span>
+                }
+            </button>
+        </div>
+    </header>
+
+    <div class="segmented ranges" role="group" [attr.aria-label]="'list.range' | t">
+        @for (r of ranges; track r) {
+        <button type="button" [attr.aria-pressed]="range() === r" (click)="range.set(r)">{{ 'list.ranges.' + r | t }}</button>
+        }
+    </div>
+
+    <div class="layout">
+        <aside class="filters card" [class.is-open]="filtersOpen()">
+            <fieldset>
+                <legend>{{ 'list.place' | t }}</legend>
+                @for (place of places; track place) {
+                <label class="check">
+                    <input type="checkbox" [checked]="placeFilter().includes(place)" (change)="toggle(placeFilter, place)" />
+                    {{ place | tv: 'places' }}
+                </label>
+                }
+            </fieldset>
+            <fieldset>
+                <legend>{{ 'types.label' | t }}</legend>
+                @for (type of types; track type) {
+                <label class="check">
+                    <input type="checkbox" [checked]="typeFilter().includes(type)" (change)="toggle(typeFilter, type)" />
+                    <span class="type-dot" [class]="'type-dot type-dot--' + type"></span>{{ type | tv: 'types' }}
+                </label>
+                }
+            </fieldset>
+            <fieldset>
+                <legend>{{ 'status.label' | t }}</legend>
+                @for (status of statuses; track status) {
+                <label class="check">
+                    <input type="checkbox" [checked]="statusFilter().includes(status)" (change)="toggle(statusFilter, status)" />
+                    {{ status | tv: 'status' }}
+                </label>
+                }
+            </fieldset>
+            @if (user()) {
+            <label class="check">
+                <input type="checkbox" [checked]="mineOnly()" (change)="mineOnly.set(!mineOnly())" />
+                {{ 'list.mine' | t }}
+            </label>
+            } @if (activeFilters() || search()) {
+            <button type="button" class="btn btn--sm btn--ghost" (click)="clearFilters()">{{ 'list.clear' | t }}</button>
+            }
+        </aside>
+
+        <div class="results">
+            @for (group of groups(); track group.date) {
+            <section class="day">
+                <h2 class="day__title">
+                    <span>{{ dayLabel(group.date) }}</span>
+                    <span class="muted">{{ group.reservations.length }}</span>
+                </h2>
+                <ul class="rows">
+                    @for (r of group.reservations; track r.id) {
+                    <li>
+                        <button type="button" class="row" (click)="open(r.id, r.date)">
+                            <span class="row__time">{{ r.startHour }}<span class="muted">{{ r.endHour }}</span></span>
+                            <span class="row__bar" [class]="'row__bar row__bar--' + (r.type ?? 'Other')"></span>
+                            <span class="row__main">
+                                <span class="row__title">{{ r.comments || (r.type ?? 'Other' | tv: 'types') }}</span>
+                                <span class="row__meta">{{ r.place | tv: 'places' }} · {{ r.user.name }}</span>
+                            </span>
+                            <span class="badge" [class.badge--approved]="r.status === 'Approved'" [class.badge--pending]="r.status !== 'Approved'">
+                                {{ r.status ?? 'Pending' | tv: 'status' }}
+                            </span>
+                            <app-icon class="row__chevron" name="chevronRight" [size]="18" />
+                        </button>
+                    </li>
+                    }
+                </ul>
+            </section>
+            } @empty {
+            <div class="empty-state card">
+                @if (loading()) {
+                <p>{{ 'common.loading' | t }}</p>
+                } @else {
+                <app-icon name="calendar" [size]="32" />
+                <p>{{ 'list.empty' | t }}</p>
+                @if (activeFilters() || search()) {
+                <button type="button" class="btn btn--sm" (click)="clearFilters()">{{ 'list.clear' | t }}</button>
+                } }
+            </div>
+            }
+        </div>
+    </div>
+</section>

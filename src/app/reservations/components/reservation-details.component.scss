@@ -1,0 +1,83 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.title {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    h2 {
+        font-size: 21px;
+    }
+}
+
+.facts {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 10px 12px;
+    font-size: 14px;
+
+    dt {
+        color: var(--text-muted);
+    }
+
+    dd {
+        margin: 0;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+.with-dot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.actions,
+.edit {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.edit h2 {
+    font-size: 19px;
+}
+
+.type-switch {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    .segmented {
+        display: flex;
+    }
+
+    .segmented button {
+        flex: 1;
+        justify-content: center;
+    }
+}
+
+.label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}

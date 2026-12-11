@@ -1,0 +1,48 @@
+<div class="grid" [style.--hour]="hourPx + 'px'">
+    <div class="corner" aria-hidden="true"></div>
+    @for (column of columns(); track column.place) {
+        <div class="room-head">{{ column.place | tv: 'places' }}</div>
+    }
+
+    <div class="hours" [style.height.px]="bodyHeight" aria-hidden="true">
+        @for (hour of hours; track hour) {
+            <span class="hour">{{ hour }}</span>
+        }
+    </div>
+
+    @for (column of columns(); track column.place) {
+        <div class="column" [style.height.px]="bodyHeight">
+            @if (bookable()) {
+                @for (slot of slots; track slot) {
+                    <button
+                        type="button"
+                        class="slot"
+                        [style.top.px]="slotTop(slot)"
+                        [attr.aria-label]="slotLabel(column.place, slot)"
+                        (click)="pickSlot.emit({ place: column.place, start: slot })"
+                    ></button>
+                }
+            }
+            @for (block of column.blocks; track block.reservation.id) {
+                <button
+                    type="button"
+                    class="block"
+                    [class]="'block block--' + (block.reservation.type ?? 'Other')"
+                    [class.is-pending]="block.pending"
+                    [class.is-selected]="block.reservation.id === selectedId()"
+                    [style.top.px]="block.top"
+                    [style.height.px]="block.height"
+                    [style.left.%]="block.left"
+                    [style.width]="'calc(' + block.width + '% - 8px)'"
+                    (click)="pick.emit(block.reservation)"
+                >
+                    <span class="block__title">{{ block.reservation.comments || (block.reservation.type | tv: 'types') }}</span>
+                    <span class="block__meta">{{ block.time }}</span>
+                    @if (block.pending) {
+                        <span class="sr-only">{{ 'status.Pending' | t }}</span>
+                    }
+                </button>
+            }
+        </div>
+    }
+</div>

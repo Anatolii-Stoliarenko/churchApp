@@ -1,4 +1,5 @@
 export const VERSION = {
-  version: '0.1.1',
-  environment: 'dev'
+    version: '1.0.0',
+    environment: 'development',
+    data: '',
 };

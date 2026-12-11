@@ -1,0 +1,136 @@
+.schedule {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+
+    &.has-details {
+        grid-template-columns: minmax(0, 1fr) 360px;
+    }
+}
+
+.main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.title {
+    font-size: 26px;
+
+    &::first-letter {
+        text-transform: uppercase;
+    }
+}
+
+.pending {
+    color: var(--warning);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+
+    > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+}
+
+.legend__hint {
+    margin-left: auto;
+}
+
+.pending-swatch {
+    width: 14px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1px dashed var(--text-muted);
+}
+
+.empty {
+    text-align: center;
+    font-size: 14px;
+}
+
+.details {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+    align-self: start;
+    max-height: calc(100vh - var(--header-height) - 48px);
+    overflow: auto;
+    padding: 20px;
+}
+
+.backdrop {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+    .schedule.has-details {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: var(--backdrop);
+    }
+
+    .details {
+        position: fixed;
+        z-index: 61;
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        max-height: 85vh;
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+        animation: sheet-in 0.2s ease-out;
+    }
+}
+
+@media (max-width: 767px) {
+    .page-head {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .page-head__actions {
+        margin-left: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+
+        .btn {
+            align-self: flex-end;
+        }
+    }
+
+    .title {
+        font-size: 22px;
+    }
+
+    app-week-strip {
+        width: 100%;
+    }
+
+    .legend .legend__hint {
+        display: none;
+    }
+}
+
+@keyframes sheet-in {
+    from {
+        transform: translateY(40px);
+        opacity: 0;
+    }
+}

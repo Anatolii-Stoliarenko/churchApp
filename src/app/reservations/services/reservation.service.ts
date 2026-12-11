@@ -1,322 +1,140 @@
-import { Injectable, inject } from '@angular/core';
-import { endWith, Observable, Subscription } from 'rxjs';
+import { computed, inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
 
-import { UtilsService } from '../../shared/services/utils.service';
-import { DataService } from './data.service';
-import { AuthService } from '../../auth/services/auth.service';
+import { ApiService } from '../../core/services/api.service';
+import { addDays, rangesOverlap, toMinutes } from '../../core/utils/date.utils';
+import { CurrentUserInterface, UserRole } from '../../auth/models/auth.model';
+import { currentUserSelector } from '../../auth/store/auth.selectors';
+import { reservationsSelector } from '../store/reservations.selectors';
+import * as ReservationActions from '../store/reservations.actions';
 import {
     ApiResponse,
-    BookingModel,
-    ConfirmDialogDetailModel,
+    BookingConflict,
+    BookingRequest,
     CreateReservationModel,
-    DaysReservationModel,
     PlaceType,
     ReservationModel,
     ReservationStatus,
     ResponseReservationModel,
-    TimeSlot,
     updateReservationInterface,
 } from '../models/reservations.model';
-// import { ApiService } from '../../shared/services/api2.service';
-import { CurrentUserInterface } from '../../auth/models/auth.model';
-import { AppState } from '../../shared/store/appState.interface';
-import { currentUserSelector } from '../../auth/store/auth.selectors';
-import { reservationsSelector, selectedDaySelector } from '../store/reservations.selectors';
-import * as ReservationActions from '../store/reservations.actions';
-import { ApiService } from '../../core/services/api.service';
 
-@Injectable({
-    providedIn: 'root',
-})
+/** Bookable hours shown in the schedule and the wizard. */
+export const DAY_START_HOUR = 6;
+export const DAY_END_HOUR = 24;
+export const MAX_REPEAT_WEEKS = 12;
+
+@Injectable({ providedIn: 'root' })
 export class ReservationService {
-    utilsService = inject(UtilsService);
-    dataService = inject(DataService);
-    authService = inject(AuthService);
-    apiService = inject(ApiService);
-    store = inject(Store<AppState>);
+    private readonly _api = inject(ApiService);
+    private readonly _store = inject(Store);
 
-    selectedDay: string | null | undefined;
-    Subscription: Subscription[] = [];
-    currentUser: CurrentUserInterface | null = null; //UserInterface | null = null;
-    reservations: ReservationModel[] = [];
+    readonly reservations = computed<ReservationModel[]>(() => this._reservations() ?? []);
+    readonly currentUser = this._store.selectSignal(currentUserSelector);
+    private readonly _reservations = this._store.selectSignal(reservationsSelector);
 
-    constructor() {
-        this.initValues();
-    }
-
-    ngOnDestroy(): void {
-        this.Subscription.forEach(sub => sub.unsubscribe());
-    }
-
-    initValues(): void {
-        this.Subscription.push(
-            this.store.select(currentUserSelector).subscribe(user => {
-                this.currentUser = user;
-            }),
-
-            this.store.select(selectedDaySelector).subscribe(day => {
-                this.selectedDay = day;
-            }),
-
-            this.store.select(reservationsSelector).subscribe(reservation => {
-                this.reservations = reservation ? reservation : [];
-            }),
-        );
-    }
-
-    // ======================API===========================
+    // ====================== API (contract of reservation-api) ======================
     getReservations(): Observable<ResponseReservationModel> {
-        return this.apiService.get('reservations');
+        return this._api.get('reservations');
     }
 
     addReservation(reservation: CreateReservationModel): Observable<ApiResponse> {
-        return this.apiService.post('reservations', reservation);
+        return this._api.post('reservations', reservation);
     }
 
     updateReservation(id: string, payload: updateReservationInterface): Observable<ApiResponse> {
-        const url = `reservations/${id}`;
-        return this.apiService.patch(url, payload);
+        return this._api.patch(`reservations/${id}`, payload);
     }
 
-    deleteReservationStore(id: string): Observable<ApiResponse> {
-        const url = `reservations/${id}`;
-        return this.apiService.delete(url);
+    deleteReservation(id: string): Observable<ApiResponse> {
+        return this._api.delete(`reservations/${id}`);
     }
 
-    //==================OTHER FUNCTIONS===========================
-    addReservations(reservations: BookingModel) {
-        const cheking = this.chekingPlaningReservations(reservations);
-        cheking.length > 0 ? this.handleConflictReservations(cheking) : this.dispatchReservartions(reservations);
+    // ====================== Queries ======================
+    byDay(day: string): ReservationModel[] {
+        return this.reservations()
+            .filter(r => r.date === day)
+            .sort((a, b) => toMinutes(a.startHour) - toMinutes(b.startHour));
     }
 
-    dispatchReservartions(reservations: BookingModel): void {
-        const repeatInterval = this.getWeekInterval(reservations?.repeat);
-        const currentDate = new Date(reservations?.date ?? this.selectedDay!);
-
-        for (let i = 0; i < repeatInterval; i++) {
-            for (const place of reservations.places) {
-                const newRes: CreateReservationModel = {
-                    ...reservations,
-                    place: place, // Use the current place
-                    date: currentDate.toISOString().split('T')[0], // YYYY-MM-DD format
-                    user: this.currentUser!,
-                    status: this.createStatus(),
-                };
-
-                try {
-                    this.store.dispatch(ReservationActions.addReservations({ reservation: newRes }));
-                } catch (error) {
-                    this.utilsService.snackBarError('Reservation failed.');
-                    console.error('Reservation error:', error);
-                    break;
-                }
-            }
-            currentDate.setDate(currentDate.getDate() + 7); //add 7 days aftre each interaction
-        }
-    }
-
-    handleConflictReservations(data: BookingModel[]) {
-        if (data.length > 0) {
-            this.utilsService.snackBarError(`Conflict reservations: ${data.length}`);
-            this.utilsService.greenConsole(`Conflict reservation with exist: `);
-            console.log(data);
-        }
-    }
-
-    private chekingPlaningReservations(data: BookingModel): BookingModel[] {
-        const repeatInterval = this.getWeekInterval(data?.repeat);
-        const currentDate = new Date(data?.date ?? this.selectedDay!);
-
-        let conflictReservations: BookingModel[] = [];
-
-        for (let i = 0; i < repeatInterval; i++) {
-            for (const place of data.places) {
-                const reserves = this.isConflict({
-                    ...data,
-                    date: currentDate.toISOString().split('T')[0],
-                    place: place,
-                    user: this.currentUser!,
-                });
-                if (reserves) {
-                    conflictReservations = [
-                        ...conflictReservations,
-                        {
-                            startHour: data.startHour,
-                            endHour: data.endHour,
-                            places: data.places,
-                            comments: data.comments,
-                            repeat: data.repeat,
-                            date: currentDate.toISOString().split('T')[0],
-                            type: data.type,
-                        },
-                    ];
-                }
-            }
-
-            currentDate.setDate(currentDate.getDate() + 7); //add 7 days aftre each interaction
-        }
-
-        return conflictReservations;
-    }
-
-    isConflict(reservation: CreateReservationModel): boolean {
-        if (reservation.startHour === reservation.endHour) {
-            return true;
-        }
-        return this.reservations.some(existingRes => {
-            return (
-                existingRes.date === reservation.date &&
-                existingRes.place === reservation.place &&
-                this.timeRangesOverlap(existingRes.startHour, existingRes.endHour, reservation.startHour, reservation.endHour) &&
-                this.getIndexOfPossibleHours(reservation.startHour) <= this.getIndexOfPossibleHours(reservation.endHour)
-            );
-        });
-    }
-
-    private getIndexOfPossibleHours(hour: string): number {
-        return this.dataService.availableHours.indexOf(hour as TimeSlot);
-    }
-
-    private timeRangesOverlap(start1: string, end1: string, start2: string, end2: string): boolean {
-        return (
-            (start1 <= start2 && end1 > start2) || // Case 1: New start within existing range
-            (start2 <= start1 && end2 > start1) // Case 2: Existing start within new range
+    /** Reservations that overlap the given slot in a room (optionally ignoring one reservation, for edits). */
+    overlapping(day: string, place: PlaceType, startHour: string, endHour: string, ignoreId?: string): ReservationModel[] {
+        return this.reservations().filter(
+            r => r.id !== ignoreId && r.date === day && r.place === place && rangesOverlap(r.startHour, r.endHour, startHour, endHour),
         );
     }
 
-    getAvailableHours(date: string, place?: PlaceType): string[] {
-        const reservedHours = this.getReservedHours(date, place);
-        return this.dataService.availableHours.filter(hour => !reservedHours.includes(hour));
-    }
-
-    getReservedHours(date: string, place?: PlaceType): string[] {
-        return this.reservations
-            .filter(reservation => reservation.date === date && reservation.place === place)
-            .flatMap(reservation => {
-                const startIndex = this.dataService.availableHours.indexOf(reservation.startHour as TimeSlot);
-                const endIndex = this.dataService.availableHours.indexOf(reservation.endHour as TimeSlot);
-
-                if (startIndex !== -1 && endIndex !== -1 && startIndex < endIndex) {
-                    return this.dataService.availableHours.slice(startIndex, endIndex);
+    /** Every room × week combination of a booking that collides with an existing reservation. */
+    findConflicts(request: BookingRequest): BookingConflict[] {
+        const conflicts: BookingConflict[] = [];
+        for (const date of this.bookingDates(request)) {
+            for (const place of request.places) {
+                if (this.overlapping(date, place, request.startHour, request.endHour).length) {
+                    conflicts.push({ date, place, startHour: request.startHour, endHour: request.endHour });
                 }
-
-                return [];
-            });
-    }
-
-    //for ConrirmDialog in booking component
-    getDataForConfirmDialogBooking(data: BookingModel): ConfirmDialogDetailModel {
-        return {
-            status: this.createStatus(),
-            user: this.currentUser!,
-            repeat: data.repeat,
-
-            places: data.places,
-            date: data.date,
-            startHour: data.startHour,
-            endHour: data.endHour,
-            comments: data.comments,
-            type: data.type,
-        };
-    }
-
-    // Fetch reservations for a date range and apply optional filters
-    getReservationsFromToDays(start: string, end: string, selectedFilters?: { label: string; group: string }[]): DaysReservationModel[] {
-        let allReservations = this.getAllReservationsFromDateRange(start, end);
-
-        // Apply filters if any filters are selected
-        if (selectedFilters && selectedFilters.length > 0) {
-            allReservations = this.applyFilters(allReservations, selectedFilters);
-        }
-
-        return allReservations;
-    }
-
-    // Get reservations for a specific date range
-    private getAllReservationsFromDateRange(start: string, end: string): DaysReservationModel[] {
-        let reservations: DaysReservationModel[] = [];
-        let currentDate = new Date(start);
-        let endDate = new Date(end);
-
-        endDate.setDate(endDate.getDate() + 1); // Include the end date
-
-        while (currentDate < endDate) {
-            // Format date manually to avoid time zone issues
-            const formattedDate = this.formatDate(currentDate);
-
-            // Call to fetch daily reservations (replace with actual API call)
-            const dailyReservations: ReservationModel[] = this.getReservationsByDay(formattedDate);
-
-            if (dailyReservations.length > 0) {
-                reservations.push({
-                    date: formattedDate,
-                    reservations: dailyReservations,
-                });
             }
-
-            // Move to the next day
-            currentDate.setDate(currentDate.getDate() + 1);
         }
-
-        return reservations;
+        return conflicts;
     }
 
-    // Helper function to format date in 'yyyy-MM-dd' without time zone issues
-    formatDate(date: Date): string {
-        const year = date.getFullYear();
-        const month = ('0' + (date.getMonth() + 1)).slice(-2); // Add leading zero
-        const day = ('0' + date.getDate()).slice(-2); // Add leading zero
-        return `${year}-${month}-${day}`;
+    bookingDates(request: Pick<BookingRequest, 'date' | 'weeks'>): string[] {
+        const weeks = Math.min(Math.max(request.weeks || 1, 1), MAX_REPEAT_WEEKS);
+        return Array.from({ length: weeks }, (_, i) => addDays(request.date, i * 7));
     }
 
-    // Filter reservations based on selected filters
-    private applyFilters(reservationsOfDays: DaysReservationModel[], selectedFilters: { label: string; group: string }[]): DaysReservationModel[] {
-        return reservationsOfDays
-            .map(day => {
-                const filteredDayReservations = day.reservations.filter(reservation => {
-                    return selectedFilters.every(filter => {
-                        if (filter.group === 'Types') {
-                            return reservation.type === filter.label;
-                        } else if (filter.group === 'Places') {
-                            return reservation.place === filter.label;
-                        } else if (filter.group === 'Status') {
-                            return reservation.status === filter.label;
-                        }
-                        return true;
-                    });
-                });
+    /**
+     * Sends one POST per room and week (the API has no batch endpoint yet – see docs/PROGRESS.md, B4).
+     * Returns the conflicts instead of sending when any exist.
+     */
+    book(request: BookingRequest): BookingConflict[] {
+        const user = this.currentUser();
+        if (!user) return [];
+        const conflicts = this.findConflicts(request);
+        if (conflicts.length) return conflicts;
 
-                return {
-                    ...day,
-                    reservations: filteredDayReservations,
+        const status = this.initialStatus(user);
+        for (const date of this.bookingDates(request)) {
+            for (const place of request.places) {
+                const reservation: CreateReservationModel = {
+                    date,
+                    startHour: request.startHour,
+                    endHour: request.endHour,
+                    place,
+                    type: request.type,
+                    comments: request.comments,
+                    status,
+                    user,
                 };
-            })
-            .filter(day => day.reservations.length > 0);
+                this._store.dispatch(ReservationActions.addReservations({ reservation }));
+            }
+        }
+        return [];
     }
 
-    getReservationsByDay(selectedDay: string): ReservationModel[] {
-        return this.reservations.filter(res => res.date === selectedDay);
+    update(id: string, payload: updateReservationInterface): void {
+        this._store.dispatch(ReservationActions.updateReservations({ id, payload }));
     }
 
-    getAllPossibleHours() {
-        return this.dataService.availableHours;
+    remove(id: string): void {
+        this._store.dispatch(ReservationActions.deleteReservations({ id }));
     }
 
-    isSelectedDayTodayOrFuture(day: string): boolean {
-        // Set time to 00:00:00 to compare only the dates, not the time
-        let selectedDate = new Date(day).setHours(0, 0, 0, 0);
-        const today = new Date().setHours(0, 0, 0, 0);
-
-        // Return true if selectedDate is today or in the future
-        return selectedDate >= today;
+    // ====================== Permissions (mirrors the previous UI rules) ======================
+    initialStatus(user: CurrentUserInterface | null): ReservationStatus {
+        return user?.role === UserRole.ADMIN ? ReservationStatus.APPROVED : ReservationStatus.PENDING;
     }
 
-    private createStatus(): ReservationStatus {
-        return this.currentUser?.role === 'admin' ? ReservationStatus.APPROVED : ReservationStatus.PENDING;
+    canManage(reservation: ReservationModel | null, user: CurrentUserInterface | null): boolean {
+        if (!reservation || !user) return false;
+        return user.id === reservation.user?.id || this.canModerate(user);
     }
 
-    private getWeekInterval(repeat: string = ''): number {
-        return parseInt(repeat.split(' ')[0], 10) || 1; // Default to 1 if no repeat interval is selected
+    canModerate(user: CurrentUserInterface | null): boolean {
+        return user?.role === UserRole.ADMIN || user?.role === UserRole.MODERATOR;
+    }
+
+    canRepeat(user: CurrentUserInterface | null): boolean {
+        return user?.role === UserRole.ADMIN;
     }
 }

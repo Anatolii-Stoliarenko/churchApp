@@ -1,185 +1,106 @@
-import { Injectable } from '@angular/core';
-
-import { catchError, map, mergeMap, of, switchMap, tap } from 'rxjs';
+import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { catchError, debounceTime, map, mergeMap, of, switchMap, tap } from 'rxjs';
 
 import * as ReservActions from './reservations.actions';
-import { UtilsService } from '../../shared/services/utils.service';
 import { ReservationService } from '../services/reservation.service';
+import { ToastService } from '../../core/services/toast.service';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { errorMessage } from '../../core/utils/error.utils';
 
 @Injectable()
-export class Reservationffects {
-  constructor(
-    private actions$: Actions,
-    private reserveService: ReservationService,
-    private utilsService: UtilsService
-  ) {}
+export class ReservationEffects {
+    private readonly _actions$ = inject(Actions);
+    private readonly _reservations = inject(ReservationService);
+    private readonly _toast = inject(ToastService);
+    private readonly _i18n = inject(I18nService);
 
-  //Get all reservations
-  getReservations$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ReservActions.getReservations),
-      mergeMap(() =>
-        this.reserveService.getReservations().pipe(
-          map((response) => {
-            return ReservActions.getReservationsSuccess({
-              reservations: response.reservations,
-              message: response.message,
-            });
-          }),
-          catchError((error) =>
-            of(ReservActions.getReservationsFailure({ error: error }))
-          )
-        )
-      )
-    )
-  );
+    getReservations$ = createEffect(() =>
+        this._actions$.pipe(
+            ofType(ReservActions.getReservations),
+            switchMap(() =>
+                this._reservations.getReservations().pipe(
+                    map(response => ReservActions.getReservationsSuccess({ reservations: response.reservations ?? [], message: response.message })),
+                    catchError(error => of(ReservActions.getReservationsFailure({ error: errorMessage(error) }))),
+                ),
+            ),
+        ),
+    );
 
-  // getReservationSuccess$ = createEffect(
-  //   () =>
-  //     this.actions$.pipe(
-  //       ofType(ReservActions.getReservationsSuccess),
-  //       tap((action) => {
-  //         this.utilsService.greenConsole(`${action.message} `);
-  //       })
-  //     ),
-  //   { dispatch: false }
-  // );
+    addReservation$ = createEffect(() =>
+        this._actions$.pipe(
+            ofType(ReservActions.addReservations),
+            mergeMap(action =>
+                this._reservations.addReservation(action.reservation).pipe(
+                    map(response => ReservActions.addReservationsSuccess({ message: response.message })),
+                    catchError(error => of(ReservActions.addReservationsFailure({ error: errorMessage(error) }))),
+                ),
+            ),
+        ),
+    );
 
-  getReservationFailure$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(ReservActions.getReservationsFailure),
-        tap((action) => {
-          console.error(`Failed to get reservation, ${action.error}`);
-          this.utilsService.snackBarError(`${action.error}`);
-        })
-      ),
-    { dispatch: false }
-  );
+    updateReservation$ = createEffect(() =>
+        this._actions$.pipe(
+            ofType(ReservActions.updateReservations),
+            mergeMap(action =>
+                this._reservations.updateReservation(action.id, action.payload).pipe(
+                    map(response => ReservActions.updateReservationsSuccess({ message: response.message })),
+                    catchError(error => of(ReservActions.updateReservationsFailure({ error: errorMessage(error) }))),
+                ),
+            ),
+        ),
+    );
 
-  //Add new reservation
-  addReservation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ReservActions.addReservations),
-      mergeMap((action) =>
-        this.reserveService.addReservation(action.reservation).pipe(
-          map((response) => {
-            return ReservActions.addReservationsSuccess({
-              message: response.message,
-            });
-          }),
-          catchError((error) =>
-            of(ReservActions.addReservationsFailure({ error: error }))
-          )
-        )
-      )
-    )
-  );
+    deleteReservation$ = createEffect(() =>
+        this._actions$.pipe(
+            ofType(ReservActions.deleteReservations),
+            mergeMap(action =>
+                this._reservations.deleteReservation(action.id).pipe(
+                    map(response => ReservActions.deleteReservationsSuccess({ message: response.message })),
+                    catchError(error => of(ReservActions.deleteReservationsFailure({ error: errorMessage(error) }))),
+                ),
+            ),
+        ),
+    );
 
-  addReservationSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ReservActions.addReservationsSuccess),
-      switchMap(() => [
-        ReservActions.getReservations(), // Dispatch action to get reservations
-      ]),
-      tap(() => {
-        this.utilsService.snackBarSuccess('Reservation added successfully');
-      })
-    )
-  );
+    /** After any change reload the list once (a weekly booking fires several requests). */
+    reloadAfterChange$ = createEffect(() =>
+        this._actions$.pipe(
+            ofType(ReservActions.addReservationsSuccess, ReservActions.updateReservationsSuccess, ReservActions.deleteReservationsSuccess),
+            debounceTime(150),
+            map(() => ReservActions.getReservations()),
+        ),
+    );
 
-  addReservationFailure$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(ReservActions.addReservationsFailure),
-        tap((action) => {
-          console.error(`Failed to add reservation, ${action.error}`);
-          this.utilsService.snackBarError(`${action.error}`);
-        })
-      ),
-    { dispatch: false }
-  );
+    successToasts$ = createEffect(
+        () =>
+            this._actions$.pipe(
+                ofType(ReservActions.addReservationsSuccess, ReservActions.updateReservationsSuccess, ReservActions.deleteReservationsSuccess),
+                debounceTime(150),
+                tap(action => {
+                    const key =
+                        action.type === ReservActions.addReservationsSuccess.type
+                            ? 'toast.added'
+                            : action.type === ReservActions.updateReservationsSuccess.type
+                              ? 'toast.updated'
+                              : 'toast.deleted';
+                    this._toast.success(this._i18n.t(key));
+                }),
+            ),
+        { dispatch: false },
+    );
 
-  //Update new reservation
-  updateReservation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ReservActions.updateReservations),
-      mergeMap((action) =>
-        this.reserveService.updateReservation(action.id, action.payload).pipe(
-          map((response) => {
-            return ReservActions.updateReservationsSuccess({
-              message: response.message,
-            });
-          }),
-          catchError((error) =>
-            of(ReservActions.addReservationsFailure({ error: error }))
-          )
-        )
-      )
-    )
-  );
-
-  updateReservationSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ReservActions.updateReservationsSuccess),
-      switchMap(() => [ReservActions.getReservations()]),
-      tap(() => {
-        this.utilsService.snackBarSuccess('Reservation updated successfully');
-      })
-    )
-  );
-
-  updateReservationFailure$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(ReservActions.updateReservationsFailure),
-        tap((action) => {
-          console.error(`Failed to update reservation, ${action.error}`);
-          this.utilsService.snackBarError(`${action.error}`);
-        })
-      ),
-    { dispatch: false }
-  );
-
-  //Delete reservation
-  deleteReservation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ReservActions.deleteReservations),
-      mergeMap((action) =>
-        this.reserveService.deleteReservationStore(action.id).pipe(
-          map((response) => {
-            return ReservActions.deleteReservationsSuccess({
-              message: response.message,
-            });
-          }),
-          catchError((error) =>
-            of(ReservActions.deleteReservationsFailure({ error: error }))
-          )
-        )
-      )
-    )
-  );
-
-  deleteReservationSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ReservActions.deleteReservationsSuccess),
-      switchMap(() => [ReservActions.getReservations()]),
-      tap(() => {
-        this.utilsService.snackBarSuccess('Reservation deleted successfully');
-      })
-    )
-  );
-
-  deleteReservationFailure$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(ReservActions.deleteReservationsFailure),
-        tap((action) => {
-          console.error(`Failed to delete reservation, ${action.error}`);
-          this.utilsService.snackBarError(`${action.error}`);
-        })
-      ),
-    { dispatch: false }
-  );
+    failureToasts$ = createEffect(
+        () =>
+            this._actions$.pipe(
+                ofType(
+                    ReservActions.getReservationsFailure,
+                    ReservActions.addReservationsFailure,
+                    ReservActions.updateReservationsFailure,
+                    ReservActions.deleteReservationsFailure,
+                ),
+                tap(action => this._toast.error(action.error || this._i18n.t('toast.error'))),
+            ),
+        { dispatch: false },
+    );
 }

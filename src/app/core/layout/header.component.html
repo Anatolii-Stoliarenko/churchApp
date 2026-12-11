@@ -1,0 +1,68 @@
+<header class="header">
+    <a routerLink="/schedule" class="brand">{{ 'app.name' | t }}<span class="brand__dot">.</span>{{ 'app.nameAccent' | t }}</a>
+
+    <nav class="nav" [attr.aria-label]="'nav.main' | t">
+        <a routerLink="/schedule" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ 'nav.schedule' | t }}</a>
+        <a routerLink="/list" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ 'nav.list' | t }}</a>
+        @if (isAdmin()) {
+            <a routerLink="/admin" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ 'nav.admin' | t }}</a>
+        }
+    </nav>
+
+    <div class="actions">
+        <a routerLink="/book" class="btn btn--primary book">
+            <app-icon name="plus" [size]="18" [stroke]="2.4" />
+            {{ 'nav.book' | t }}
+        </a>
+        <app-settings-menu />
+        @if (user(); as current) {
+            <div class="account">
+                <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+                <span class="account__text">
+                    <span class="account__name">{{ current.name }}</span>
+                    <span class="account__role">{{ current.role | tv: 'roles' }}</span>
+                </span>
+                <button type="button" class="btn btn--icon btn--ghost" (click)="logout()" [attr.aria-label]="'nav.logout' | t" [attr.title]="'nav.logout' | t">
+                    <app-icon name="logout" [size]="18" />
+                </button>
+            </div>
+        } @else {
+            <a routerLink="/login" class="btn login">
+                <app-icon name="login" [size]="18" />
+                <span>{{ 'nav.login' | t }}</span>
+            </a>
+        }
+    </div>
+</header>
+
+<!-- Mobile bottom navigation -->
+<nav class="bottom-nav" [attr.aria-label]="'nav.main' | t">
+    <a routerLink="/schedule" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        <app-icon name="grid" [size]="22" />
+        <span>{{ 'nav.schedule' | t }}</span>
+    </a>
+    <a routerLink="/list" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        <app-icon name="list" [size]="22" />
+        <span>{{ 'nav.list' | t }}</span>
+    </a>
+    <a routerLink="/book" routerLinkActive="is-active" class="fab" [attr.aria-label]="'nav.book' | t">
+        <app-icon name="plus" [size]="26" [stroke]="2.4" />
+    </a>
+    @if (isAdmin()) {
+        <a routerLink="/admin" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+            <app-icon name="users" [size]="22" />
+            <span>{{ 'nav.admin' | t }}</span>
+        </a>
+    }
+    @if (user()) {
+        <button type="button" (click)="logout()">
+            <app-icon name="logout" [size]="22" />
+            <span>{{ 'nav.logout' | t }}</span>
+        </button>
+    } @else {
+        <a routerLink="/login" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+            <app-icon name="user" [size]="22" />
+            <span>{{ 'nav.login' | t }}</span>
+        </a>
+    }
+</nav>

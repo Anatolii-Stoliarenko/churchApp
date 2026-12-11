@@ -1,0 +1,182 @@
+@let f = form();
+
+<section class="page booking">
+    <header class="page-head">
+        <div>
+            <h1>{{ 'booking.title' | t }}</h1>
+            <p class="page-head__sub">{{ 'booking.subtitle' | t }}</p>
+        </div>
+    </header>
+
+    <ol class="steps" [attr.aria-label]="'booking.title' | t">
+        @for (s of [1, 2, 3]; track s) {
+        <li [class.is-active]="step() === s" [class.is-done]="step() > s">
+            <button type="button" (click)="goTo($any(s))" [disabled]="s >= step()" [attr.aria-current]="step() === s ? 'step' : null">
+                <span class="steps__num">
+                    @if (step() > s) {
+                    <app-icon name="check" [size]="14" [stroke]="3" />
+                    } @else { {{ s }} }
+                </span>
+                <span class="steps__label">{{ 'booking.step' + s | t }}</span>
+            </button>
+        </li>
+        }
+    </ol>
+
+    <div class="layout">
+        <form class="card panel" (ngSubmit)="step() === 3 ? submit() : next()">
+            @switch (step()) { @case (1) {
+            <h2>{{ 'booking.whenTitle' | t }}</h2>
+            <label class="field">
+                {{ 'booking.date' | t }}
+                <input class="input" type="date" name="date" [min]="today" [ngModel]="f.date" (ngModelChange)="patch({ date: $event })" required />
+            </label>
+            <div class="row">
+                <label class="field">
+                    {{ 'booking.from' | t }}
+                    <select class="select" name="start" [ngModel]="f.startHour" (ngModelChange)="setStart($event)">
+                        @for (slot of startSlots; track slot) {
+                        <option [value]="slot">{{ slot }}</option>
+                        }
+                    </select>
+                </label>
+                <label class="field">
+                    {{ 'booking.to' | t }}
+                    <select class="select" name="end" [ngModel]="f.endHour" (ngModelChange)="patch({ endHour: $event })">
+                        @for (slot of endSlots(); track slot) {
+                        <option [value]="slot">{{ displayEnd(slot) }}</option>
+                        }
+                    </select>
+                </label>
+            </div>
+            <div class="field">
+                <span>{{ 'booking.duration' | t }}</span>
+                <div class="chips">
+                    @for (minutes of durations; track minutes) {
+                    <button type="button" class="chip" [attr.aria-pressed]="duration() === minutes" (click)="setDuration(minutes)">
+                        {{ formatDuration(minutes) }}
+                    </button>
+                    }
+                </div>
+            </div>
+            @if (canRepeat()) {
+            <label class="field">
+                <span><app-icon name="repeat" [size]="14" /> {{ 'booking.repeat' | t }}</span>
+                <select class="select" name="weeks" [ngModel]="f.weeks" (ngModelChange)="patch({ weeks: +$event })">
+                    @for (weeks of weekOptions; track weeks) {
+                    <option [value]="weeks">{{ weeks === 1 ? ('booking.once' | t) : ('booking.weeks' | t: { count: weeks }) }}</option>
+                    }
+                </select>
+                <span class="field__hint">{{ 'booking.repeatHint' | t }}</span>
+            </label>
+            } @if (timeError()) {
+            <p class="notice notice--danger" role="alert"><app-icon name="alert" [size]="16" />{{ timeError() | t }}</p>
+            } } @case (2) {
+            <h2>{{ 'booking.roomsTitle' | t }}</h2>
+            <p class="muted">{{ 'booking.roomsHint' | t }}</p>
+            <div class="rooms">
+                @for (room of roomStates(); track room.place) {
+                <button
+                    type="button"
+                    class="room"
+                    [class.is-selected]="f.places.includes(room.place)"
+                    [class.is-busy]="room.busy"
+                    [attr.aria-pressed]="f.places.includes(room.place)"
+                    (click)="togglePlace(room.place)"
+                >
+                    <span class="room__check">
+                        @if (f.places.includes(room.place)) {
+                        <app-icon name="check" [size]="14" [stroke]="3" />
+                        }
+                    </span>
+                    <span class="room__name">{{ room.place | tv: 'places' }}</span>
+                    @if (room.busy) {
+                    <span class="badge badge--danger">{{ 'booking.busy' | t }}</span>
+                    } @else {
+                    <span class="badge badge--approved">{{ 'booking.free' | t }}</span>
+                    } @if (room.busy) {
+                    <span class="room__clash">
+                        @for (clash of room.clashes.slice(0, 3); track clash.id) {
+                        <span>{{ formatDate(clash.date) }} · {{ clash.startHour }}–{{ clash.endHour }} · {{ clash.comments || clash.user.name }}</span>
+                        }
+                    </span>
+                    }
+                </button>
+                }
+            </div>
+            @if (liveConflicts().length && f.places.length) {
+            <p class="notice notice--danger" role="alert">
+                <app-icon name="alert" [size]="16" />{{ 'booking.conflicts' | t: { count: liveConflicts().length } }}
+            </p>
+            } } @case (3) {
+            <h2>{{ 'booking.detailsTitle' | t }}</h2>
+            <div class="field">
+                <span>{{ 'types.label' | t }}</span>
+                <div class="segmented segmented--full" role="group">
+                    @for (type of types; track type) {
+                    <button type="button" [attr.aria-pressed]="f.type === type" (click)="patch({ type })">
+                        <span class="type-dot" [class]="'type-dot type-dot--' + type"></span>{{ type | tv: 'types' }}
+                    </button>
+                    }
+                </div>
+            </div>
+            <label class="field">
+                {{ 'booking.comment' | t }}
+                <textarea
+                    class="textarea"
+                    name="comments"
+                    rows="3"
+                    maxlength="200"
+                    [placeholder]="'booking.commentPlaceholder' | t"
+                    [ngModel]="f.comments"
+                    (ngModelChange)="patch({ comments: $event })"
+                ></textarea>
+                <span class="field__hint">{{ f.comments.length }}/200</span>
+            </label>
+            <p class="notice" [class.notice--success]="willBeApproved()" [class.notice--info]="!willBeApproved()">
+                <app-icon [name]="willBeApproved() ? 'check' : 'info'" [size]="16" />
+                {{ (willBeApproved() ? 'booking.autoApproved' : 'booking.needsApproval') | t }}
+            </p>
+            @if (conflicts().length) {
+            <p class="notice notice--danger" role="alert"><app-icon name="alert" [size]="16" />{{ 'booking.conflicts' | t: { count: conflicts().length } }}</p>
+            } } }
+
+            <div class="panel__actions">
+                @if (step() > 1) {
+                <button type="button" class="btn" (click)="back()">
+                    <app-icon name="chevronLeft" [size]="16" />
+                    {{ 'common.back' | t }}
+                </button>
+                }
+                <button type="submit" class="btn btn--primary" [disabled]="!stepValid() || submitted()">
+                    @if (step() === 3) { {{ (requestCount() > 1 ? 'booking.submitMany' : 'booking.submit') | t: { count: requestCount() } }} } @else { {{
+                    'common.next' | t }}
+                    <app-icon name="chevronRight" [size]="16" />
+                    }
+                </button>
+            </div>
+        </form>
+
+        <aside class="card summary" [attr.aria-label]="'booking.summary' | t">
+            <h2>{{ 'booking.summary' | t }}</h2>
+            <dl>
+                <dt><app-icon name="calendar" [size]="16" /> {{ 'booking.date' | t }}</dt>
+                <dd>{{ formatDate(f.date, true) }}</dd>
+                <dt><app-icon name="clock" [size]="16" /> {{ 'booking.time' | t }}</dt>
+                <dd>{{ f.startHour }}–{{ displayEnd(f.endHour) }} ({{ formatDuration(duration()) }})</dd>
+                @if (f.weeks > 1) {
+                <dt><app-icon name="repeat" [size]="16" /> {{ 'booking.repeat' | t }}</dt>
+                <dd>{{ 'booking.weeks' | t: { count: f.weeks } }}</dd>
+                }
+                <dt><app-icon name="pin" [size]="16" /> {{ 'booking.rooms' | t }}</dt>
+                <dd>
+                    @for (place of f.places; track place; let last = $last) { {{ place | tv: 'places' }}{{ last ? '' : ', ' }} } @empty {
+                    <span class="muted">—</span>
+                    }
+                </dd>
+                <dt><app-icon name="tag" [size]="16" /> {{ 'types.label' | t }}</dt>
+                <dd>{{ f.type | tv: 'types' }}</dd>
+            </dl>
+        </aside>
+    </div>
+</section>

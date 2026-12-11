@@ -1,32 +1,23 @@
-﻿import {
-  provideHttpClient,
-  withInterceptorsFromDi,
-} from '@angular/common/http';
-import {
-  ApplicationConfig,
-  provideZoneChangeDetection,
-  isDevMode,
-} from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-
-/* NgRx*/
-import { provideStore } from '@ngrx/store';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { ApplicationConfig, isDevMode, provideZonelessChangeDetection } from '@angular/core';
+import { provideRouter, TitleStrategy, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { provideEffects } from '@ngrx/effects';
+import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 
 import { routes } from './app.routes';
 import { effects, reducers } from './shared/store';
-import { metaReducers } from './shared/store/store.config';
+import { mockBackendInterceptor } from './core/mocks/mock-backend.interceptor';
+import { I18nTitleStrategy } from './core/i18n/i18n-title.strategy';
 
 export const appConfig: ApplicationConfig = {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes),
-    provideAnimationsAsync(),
-    provideHttpClient(withInterceptorsFromDi()),
-    provideStore(reducers, { metaReducers }),
-    provideEffects(effects),
-    provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),
-  ],
+    providers: [
+        provideZonelessChangeDetection(),
+        provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
+        provideHttpClient(withInterceptors([mockBackendInterceptor])),
+        provideStore(reducers),
+        provideEffects(effects),
+        provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),
+        { provide: TitleStrategy, useClass: I18nTitleStrategy },
+    ],
 };

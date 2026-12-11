@@ -1,0 +1,108 @@
+<section class="page admin">
+    <header class="page-head">
+        <div>
+            <h1>{{ 'admin.title' | t }}</h1>
+            <p class="page-head__sub">{{ 'admin.sub' | t }}</p>
+        </div>
+        <div class="page-head__actions">
+            <label class="search">
+                <app-icon name="search" [size]="18" />
+                <input
+                    class="input"
+                    type="search"
+                    [placeholder]="'common.search' | t"
+                    [attr.aria-label]="'common.search' | t"
+                    [ngModel]="search()"
+                    (ngModelChange)="search.set($event)"
+                />
+            </label>
+        </div>
+    </header>
+
+    <div class="layout" [class.has-selection]="!!selected()">
+        <ul class="users card">
+            @for (user of filtered(); track user.id) {
+            <li>
+                <button
+                    type="button"
+                    class="user"
+                    [class.is-selected]="user.id === selectedId()"
+                    [attr.aria-pressed]="user.id === selectedId()"
+                    (click)="selectedId.set(user.id)"
+                >
+                    <span class="avatar">{{ user.initials }}</span>
+                    <span class="user__main">
+                        <span class="user__name">{{ user.name }}</span>
+                        <span class="user__meta">{{ user.email }}</span>
+                    </span>
+                    <span class="badge badge--neutral">{{ user.role | tv: 'roles' }}</span>
+                    <span class="user__count muted">{{ 'admin.reservations' | t: { count: user.total } }}</span>
+                </button>
+            </li>
+            } @empty {
+            <li class="empty-state">{{ 'admin.empty' | t }}</li>
+            }
+        </ul>
+
+        <aside class="card detail">
+            @if (selected(); as user) {
+            <button type="button" class="btn btn--sm btn--ghost back" (click)="selectedId.set(null)">
+                <app-icon name="chevronLeft" [size]="16" />{{ 'common.back' | t }}
+            </button>
+            <div class="detail__head">
+                <span class="avatar avatar--lg">{{ user.initials }}</span>
+                <div>
+                    <h2>{{ user.name }}</h2>
+                    <a [href]="'mailto:' + user.email">{{ user.email }}</a>
+                </div>
+            </div>
+
+            <dl class="stats">
+                <div>
+                    <dt>{{ 'admin.role' | t }}</dt>
+                    <dd>{{ user.role | tv: 'roles' }}</dd>
+                </div>
+                <div>
+                    <dt>{{ 'admin.total' | t }}</dt>
+                    <dd>{{ user.total }}</dd>
+                </div>
+                <div>
+                    <dt>{{ 'admin.pendingCount' | t }}</dt>
+                    <dd>{{ user.pending }}</dd>
+                </div>
+                <div>
+                    <dt>{{ 'admin.lastActivity' | t }}</dt>
+                    <dd>{{ formatDate(user.last) }}</dd>
+                </div>
+            </dl>
+
+            <h3>{{ 'admin.upcoming' | t }}</h3>
+            <ul class="upcoming">
+                @for (r of user.upcoming.slice(0, 6); track r.id) {
+                <li>
+                    <button type="button" (click)="openReservation(r)">
+                        <span class="type-dot" [class]="'type-dot type-dot--' + (r.type ?? 'Other')"></span>
+                        <span class="upcoming__date">{{ formatDate(r.date) }} · {{ r.startHour }}–{{ r.endHour }}</span>
+                        <span class="muted">{{ r.place | tv: 'places' }}</span>
+                    </button>
+                </li>
+                } @empty {
+                <li class="muted">—</li>
+                }
+            </ul>
+
+            <div class="actions">
+                <p class="notice notice--info"><app-icon name="info" [size]="16" />{{ 'common.backendMissing' | t }}</p>
+                <button type="button" class="btn" disabled><app-icon name="key" [size]="16" />{{ 'admin.resetPassword' | t }}</button>
+                <button type="button" class="btn" disabled><app-icon name="ban" [size]="16" />{{ 'admin.banFor' | t: { days: 7 } }}</button>
+                <button type="button" class="btn btn--danger" disabled><app-icon name="trash" [size]="16" />{{ 'admin.removeAccount' | t }}</button>
+            </div>
+            } @else {
+            <div class="empty-state">
+                <app-icon name="users" [size]="32" />
+                <p>{{ 'admin.pick' | t }}</p>
+            </div>
+            }
+        </aside>
+    </div>
+</section>

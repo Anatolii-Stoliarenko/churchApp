@@ -1,23 +1,48 @@
 import { Routes } from '@angular/router';
 
-import { RegisterComponent } from './auth/components/register/register.component';
-import { LoginComponent } from './auth/components/login/login.component';
-import { ReservationComponent } from './reservations/reservation.component';
-import { NotFoundComponent } from './core/components/not-found/not-found.component';
-import { authGuard } from './auth/guards/auth.guard';
-import { AdminComponent } from './auth/components/admin/admin.component';
+import { adminGuard, authGuard } from './auth/guards/auth.guard';
 
 export const routes: Routes = [
-    { path: '', redirectTo: 'reservation', pathMatch: 'full' },
-    { path: 'register', component: RegisterComponent },
-    { path: 'login', component: LoginComponent },
-    { path: 'admin', component: AdminComponent },
-
+    { path: '', pathMatch: 'full', redirectTo: 'schedule' },
+    // Old address kept so existing links keep working.
+    { path: 'reservation', redirectTo: 'schedule' },
     {
-        path: 'reservation',
-        component: ReservationComponent,
-        // canActivate: [authGuard],
+        path: 'schedule',
+        title: 'nav.schedule',
+        loadComponent: () => import('./reservations/pages/schedule/schedule.page').then(m => m.SchedulePage),
     },
-    { path: '**', redirectTo: '/404', pathMatch: 'full' },
-    { path: '404', component: NotFoundComponent },
+    {
+        path: 'list',
+        title: 'nav.list',
+        loadComponent: () => import('./reservations/pages/list/list.page').then(m => m.ListPage),
+    },
+    {
+        path: 'book',
+        title: 'booking.title',
+        canActivate: [authGuard],
+        loadComponent: () => import('./reservations/pages/booking/booking.page').then(m => m.BookingPage),
+    },
+    {
+        path: 'admin',
+        title: 'nav.admin',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./auth/pages/admin/admin.page').then(m => m.AdminPage),
+    },
+    {
+        path: 'login',
+        title: 'auth.loginTitle',
+        data: { mode: 'login' },
+        loadComponent: () => import('./auth/pages/auth/auth.page').then(m => m.AuthPage),
+    },
+    {
+        path: 'register',
+        title: 'auth.registerTitle',
+        data: { mode: 'register' },
+        loadComponent: () => import('./auth/pages/auth/auth.page').then(m => m.AuthPage),
+    },
+    {
+        path: '**',
+        title: 'notFound.title',
+        loadComponent: () => import('./core/pages/not-found.page').then(m => m.NotFoundPage),
+    },
 ];

@@ -1,31 +1,18 @@
 import { Injectable } from '@angular/core';
 
-import { environment } from '../../../environments/environment.production';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class LoggerService {
-  log(message: string, ...optionalParams: unknown[]): void {
-    if (!environment.production) {
-      console.log(`[LOG] ${message}`, ...optionalParams);
+    log(message: string, ...params: unknown[]): void {
+        if (!environment.production) console.log(`[LOG] ${message}`, ...params);
     }
-  }
 
-  warn(message: string, ...optionalParams: unknown[]): void {
-    if (!environment.production) {
-      console.warn(`[WARN] ${message}`, ...optionalParams);
+    warn(message: string, ...params: unknown[]): void {
+        if (!environment.production) console.warn(`[WARN] ${message}`, ...params);
     }
-  }
 
-  error(message: string, ...optionalParams: unknown[]): void {
-    console.error(`[ERROR] ${message}`, ...optionalParams);
-  }
-
-  critical(message: string, ...params: unknown[]): void {
-    console.error(`[CRITICAL] ${message}`, ...params);
-    this.sendToBackend(message, params);
-  }
-
-  private sendToBackend(message: string, params: unknown[]): void {
-    this.log(`[TEST] [SENDING TO SERVER...] ${message}`, params);
-  }
+    error(message: string, ...params: unknown[]): void {
+        console.error(`[ERROR] ${message}`, ...params);
+    }
 }
