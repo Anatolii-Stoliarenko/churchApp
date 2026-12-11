@@ -5,11 +5,11 @@ import { delay, dematerialize, materialize, Observable, of, throwError } from 'r
 import { environment } from '../../../environments/environment';
 import { STORAGE_KEYS } from '../config/storage-keys';
 import { StorageService } from '../services/storage.service';
-import { rangesOverlap } from '../utils/date.utils';
-import { normalize } from '../utils/text.utils';
+import { rangesOverlap } from '@shared/utils/date.utils';
+import { normalize } from '@shared/utils/text.utils';
 import { createSeedDb, MOCK_DB_VERSION, MockDb, MockUser } from './mock-db';
-import { FetchedReservationModel, PLACES, ReservationStatus, ReservationType, STATUSES } from '../../reservations/models/reservations.model';
-import { LoginInterface, RegisterInterface, UpdateUserPayload, UserAccount, UserRole } from '../../auth/models/auth.model';
+import { FetchedReservationModel, PLACES, ReservationStatus, ReservationType, STATUSES } from '@features/reservations/models/reservations.model';
+import { LoginInterface, RegisterInterface, UpdateUserPayload, UserAccount, UserRole } from '@features/auth/models/auth.model';
 
 const LATENCY_MS = 350;
 const EDITABLE = ['date', 'startHour', 'endHour', 'place', 'type', 'comments'] as const;

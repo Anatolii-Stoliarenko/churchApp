@@ -1,0 +1,134 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { Store } from '@ngrx/store';
+
+import { I18nService } from '@core/i18n/i18n.service';
+import { TranslatePipe, TranslateValuePipe } from '@core/i18n/translate.pipe';
+import { addDays, isPastDay, parseDayString, startOfWeek, toDayString, todayString } from '@shared/utils/date.utils';
+import { currentUserSelector } from '@features/auth/store/auth.selectors';
+import { loadingReservationsSelector } from '../../store/reservations.selectors';
+import { ReservationService } from '../../services/reservation.service';
+import { ReservationModel, ReservationStatus, TYPES } from '../../models/reservations.model';
+import { WeekStripComponent } from '../../ui/week-strip/week-strip.component';
+import { DayGridComponent, SlotPick } from '../../ui/day-grid/day-grid.component';
+import { ReservationDetailsComponent } from '../../ui/reservation-details/reservation-details.component';
+import { MonthCalendarComponent } from '../../ui/month-calendar/month-calendar.component';
+import { IconComponent } from '@shared/ui/atoms/icon/icon.component';
+
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Day or month schedule. State lives in the URL (?view=&day=&id=) so it survives reloads and can be shared. */
+@Component({
+    selector: 'app-schedule-page',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [
+        RouterLink,
+        TranslatePipe,
+        TranslateValuePipe,
+        IconComponent,
+        WeekStripComponent,
+        DayGridComponent,
+        MonthCalendarComponent,
+        ReservationDetailsComponent,
+    ],
+    templateUrl: './schedule.page.html',
+    styleUrl: './schedule.page.scss',
+    host: { '(document:keydown.escape)': 'closeDetails()' },
+})
+export class SchedulePage {
+    private readonly _router = inject(Router);
+    private readonly _store = inject(Store);
+    private readonly _i18n = inject(I18nService);
+    private readonly _service = inject(ReservationService);
+
+    /** Query params bound by withComponentInputBinding(). */
+    readonly day = input<string | undefined>();
+    readonly id = input<string | undefined>();
+    readonly view = input<string | undefined>();
+
+    protected readonly isMonth = computed(() => this.view() !== 'day');
+
+    protected readonly types = TYPES;
+    protected readonly user = this._store.selectSignal(currentUserSelector);
+    protected readonly loading = this._store.selectSignal(loadingReservationsSelector);
+
+    protected readonly selectedDay = computed(() => {
+        const day = this.day();
+        return day && DAY_PATTERN.test(day) ? day : todayString();
+    });
+    protected readonly isToday = computed(() =>
+        this.isMonth() ? this.selectedDay().slice(0, 7) === todayString().slice(0, 7) : this.selectedDay() === todayString(),
+    );
+    protected readonly isPast = computed(() => isPastDay(this.selectedDay()));
+
+    protected readonly dayReservations = computed(() => this._service.byDay(this.selectedDay()));
+    protected readonly monthReservations = computed(() => {
+        const prefix = this.selectedDay().slice(0, 7);
+        return this._service.reservations().filter(r => r.date.startsWith(prefix));
+    });
+    protected readonly busyDays = computed(() => new Set(this._service.reservations().map(r => r.date)));
+    protected readonly selected = computed(() => this._service.reservations().find(r => r.id === this.id()) ?? null);
+
+    protected readonly summary = computed(() => {
+        const list = this.isMonth() ? this.monthReservations() : this.dayReservations();
+        return {
+            total: list.length,
+            pending: list.filter(r => r.status !== ReservationStatus.APPROVED).length,
+        };
+    });
+
+    protected readonly title = computed(() =>
+        this.isMonth()
+            ? this._i18n.formatDate(this.selectedDay(), { month: 'long', year: 'numeric' })
+            : this._i18n.formatDate(this.selectedDay(), { weekday: 'long', day: 'numeric', month: 'long' }),
+    );
+
+    selectDay(day: string): void {
+        this._navigate({ day: day === todayString() ? null : day, id: null });
+    }
+
+    setView(view: 'day' | 'month'): void {
+        this._navigate({ view: view === 'day' ? 'day' : null, id: null });
+    }
+
+    /** Month view (the default): a tapped day opens in the day view. */
+    openDay(day: string): void {
+        this._navigate({ view: 'day', day: day === todayString() ? null : day, id: null });
+    }
+
+    moveMonth(step: number): void {
+        const date = parseDayString(this.selectedDay());
+        date.setDate(1);
+        date.setMonth(date.getMonth() + step);
+        this.selectDay(toDayString(date));
+    }
+
+    goToday(): void {
+        this.selectDay(todayString());
+    }
+
+    open(reservation: ReservationModel): void {
+        this._navigate({ id: reservation.id });
+    }
+
+    closeDetails(): void {
+        if (this.id()) this._navigate({ id: null });
+    }
+
+    constructor() {
+        // Only the visible month (month view) or week (day view, can span two months) is fetched.
+        effect(() => {
+            const day = this.selectedDay();
+            const days = this.isMonth() ? [day] : [startOfWeek(day), addDays(startOfWeek(day), 6)];
+            untracked(() => this._service.ensureDays(days));
+        });
+    }
+
+    bookSlot(slot: SlotPick): void {
+        this._router.navigate(['/book'], { queryParams: { date: this.selectedDay(), start: slot.start, place: slot.place } });
+    }
+
+    private _navigate(queryParams: Record<string, string | null>): void {
+        this._router.navigate([], { queryParams, queryParamsHandling: 'merge', replaceUrl: true });
+    }
+}

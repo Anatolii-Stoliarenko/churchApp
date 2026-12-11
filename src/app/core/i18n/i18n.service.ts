@@ -3,7 +3,7 @@ import { computed, effect, inject, Injectable, signal } from '@angular/core';
 
 import { StorageService } from '../services/storage.service';
 import { STORAGE_KEYS } from '../config/storage-keys';
-import { parseDayString } from '../utils/date.utils';
+import { parseDayString } from '@shared/utils/date.utils';
 import { EN } from './translations.en';
 import { PL, Translations } from './translations.pl';
 

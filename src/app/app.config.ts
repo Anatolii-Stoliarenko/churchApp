@@ -6,10 +6,10 @@ import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 
 import { routes } from './app.routes';
-import { effects, reducers } from './shared/store';
-import { mockBackendInterceptor } from './core/mocks/mock-backend.interceptor';
-import { authInterceptor } from './auth/services/auth.interceptor';
-import { I18nTitleStrategy } from './core/i18n/i18n-title.strategy';
+import { effects, reducers } from '@core/store/index';
+import { mockBackendInterceptor } from '@core/mocks/mock-backend.interceptor';
+import { authInterceptor } from '@features/auth/services/auth.interceptor';
+import { I18nTitleStrategy } from '@core/i18n/i18n-title.strategy';
 
 export const appConfig: ApplicationConfig = {
     providers: [

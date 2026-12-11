@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { adminGuard, authGuard } from './auth/guards/auth.guard';
+import { adminGuard, authGuard } from '@features/auth/guards/auth.guard';
 
 export const routes: Routes = [
     { path: '', pathMatch: 'full', redirectTo: 'schedule' },
@@ -9,40 +9,40 @@ export const routes: Routes = [
     {
         path: 'schedule',
         title: 'nav.schedule',
-        loadComponent: () => import('./reservations/pages/schedule/schedule.page').then(m => m.SchedulePage),
+        loadComponent: () => import('@features/reservations/pages/schedule/schedule.page').then(m => m.SchedulePage),
     },
     {
         path: 'list',
         title: 'nav.list',
-        loadComponent: () => import('./reservations/pages/list/list.page').then(m => m.ListPage),
+        loadComponent: () => import('@features/reservations/pages/list/list.page').then(m => m.ListPage),
     },
     {
         path: 'book',
         title: 'booking.title',
         canActivate: [authGuard],
-        loadComponent: () => import('./reservations/pages/booking/booking.page').then(m => m.BookingPage),
+        loadComponent: () => import('@features/reservations/pages/booking/booking.page').then(m => m.BookingPage),
     },
     {
         path: 'admin',
         title: 'nav.admin',
         canActivate: [adminGuard],
-        loadComponent: () => import('./auth/pages/admin/admin.page').then(m => m.AdminPage),
+        loadComponent: () => import('@features/auth/pages/admin/admin.page').then(m => m.AdminPage),
     },
     {
         path: 'login',
         title: 'auth.loginTitle',
         data: { mode: 'login' },
-        loadComponent: () => import('./auth/pages/auth/auth.page').then(m => m.AuthPage),
+        loadComponent: () => import('@features/auth/pages/auth/auth.page').then(m => m.AuthPage),
     },
     {
         path: 'register',
         title: 'auth.registerTitle',
         data: { mode: 'register' },
-        loadComponent: () => import('./auth/pages/auth/auth.page').then(m => m.AuthPage),
+        loadComponent: () => import('@features/auth/pages/auth/auth.page').then(m => m.AuthPage),
     },
     {
         path: '**',
         title: 'notFound.title',
-        loadComponent: () => import('./core/pages/not-found.page').then(m => m.NotFoundPage),
+        loadComponent: () => import('./pages/not-found/not-found.page').then(m => m.NotFoundPage),
     },
 ];

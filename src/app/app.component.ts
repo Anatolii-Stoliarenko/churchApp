@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/cor
 import { RouterOutlet } from '@angular/router';
 import { Store } from '@ngrx/store';
 
-import { AuthService } from './auth/services/auth.service';
-import { ThemeService } from './core/theme/theme.service';
-import { HeaderComponent } from './core/layout/header.component';
-import { ToastHostComponent } from './core/layout/toast-host.component';
-import { ConfirmDialogComponent } from './core/ui/confirm-dialog.component';
+import { AuthService } from '@features/auth/services/auth.service';
+import { ThemeService } from '@core/theme/theme.service';
+import { HeaderComponent } from '@core/layout/header/header.component';
+import { ToastHostComponent } from '@core/layout/toast-host/toast-host.component';
+import { ConfirmDialogComponent } from '@shared/ui/organisms/confirm-dialog/confirm-dialog.component';
 
 @Component({
     selector: 'app-root',

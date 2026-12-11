@@ -1,6 +1,6 @@
-import { UserRole } from '../../auth/models/auth.model';
-import { FetchedReservationModel, PlaceType, ReservationStatus, ReservationType } from '../../reservations/models/reservations.model';
-import { addDays, todayString } from '../utils/date.utils';
+import { UserRole } from '@features/auth/models/auth.model';
+import { FetchedReservationModel, PlaceType, ReservationStatus, ReservationType } from '@features/reservations/models/reservations.model';
+import { addDays, todayString } from '@shared/utils/date.utils';
 
 export interface MockUser {
     id: string;
