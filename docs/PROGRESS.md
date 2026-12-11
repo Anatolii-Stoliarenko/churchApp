@@ -37,6 +37,8 @@ Legenda: ✅ zrobione · 🔄 w trakcie · ⏳ następne · 💡 pomysł
 - ✅ **Logowanie / rejestracja** w nowym stylu, walidacja, pokaż/ukryj hasło, powrót na stronę, z której przyszedł użytkownik.
 - ✅ **Użytkownicy (admin)**: lista z rezerwacji, statystyki, najbliższe terminy; akcje na kontach widoczne, ale wyłączone (patrz B1).
 - ✅ Poprawki przy okazji: efekt błędu edycji wysyłał akcję „add failure”, reducer logowania gubił błąd, logger importował złe środowisko.
+- ✅ **Sprawdzone z prawdziwym API** (`reservation-api-gamma.vercel.app`): 395 rezerwacji, format zgodny z modelem (sale, typy, statusy, godziny, koniec `00:00` = północ). Grafik i lista działają na tych danych.
+- ✅ Dopasowanie do API: komunikaty błędów czytane z pola `error` (tak odpowiada API), atrapa zwraca błędy w tym samym formacie; pobieranie listy ponawia próbę po błędzie 5xx (zimny start na Vercelu).
 - ✅ Sprawdzone w przeglądarce (tryb mock): desktop i mobile, motywy, język, logowanie, zmiana statusu, nowa rezerwacja. Konsola bez błędów.
 
 ## 2. W trakcie
@@ -45,7 +47,7 @@ Legenda: ✅ zrobione · 🔄 w trakcie · ⏳ następne · 💡 pomysł
 
 ## 3. Następne kroki (kolejność wykonania)
 
-1. ⏳ Sprawdzenie z prawdziwym API (`npm start`) – czy odpowiedzi zgadzają się z atrapą (szczególnie format błędów).
+1. ⏳ Logowanie, rejestracja i zapis na prawdziwym API – do sprawdzenia przez kogoś z kontem (nie testowałem na produkcyjnych danych).
 2. ⏳ Testy jednostkowe (Vitest – domyślny w Angular 22) dla: konfliktów, powtarzania, dat, tłumaczeń.
 3. ⏳ Dostępność: przejście klawiaturą po grafiku (strzałki), kontrasty w jasnym motywie dla wszystkich akcentów.
 4. ⏳ Widok tygodnia w grafiku (przełącznik dzień / tydzień).
@@ -66,6 +68,8 @@ Rzeczy, których front potrzebuje, a obecne API ich nie daje. Do zrobienia przy 
 | B7 | Stałe kody wartości (np. `BIG_CHAPEL` zamiast „Duża kaplica”) | Łatwiejsze tłumaczenia i zmiany nazw |
 | B8 | Zwracanie utworzonej / zmienionej rezerwacji w odpowiedzi POST/PATCH (dziś tylko `message`) | Front musi po każdej zmianie pobierać całą listę od nowa |
 | B9 | Ujednolicony format błędów `{ message, code }` z kodami HTTP (401, 403, 404, 409) | Front pokazuje komunikat z `message`, a kod pozwoliłby go przetłumaczyć |
+| B11 | Rozgrzewanie funkcji / połączenia z bazą – pierwsze `GET /reservations` po przerwie zwraca 500 `FUNCTION_INVOCATION_FAILED` | Front ponawia próbę, ale zapis (POST/PATCH/DELETE) nie może być ponawiany automatycznie |
+| B12 | CORS: dziś przepuszczany jest tylko `http://localhost:4200` (i zapewne domena produkcyjna) – lista dozwolonych adresów w konfiguracji | Inny port lub domena podglądu nie dostanie danych |
 | B10 | Odpowiedź `GET /reservations` z danymi kontaktowymi tylko dla zalogowanych | Dziś e-maile rezerwujących widzi każdy, także bez logowania |
 
 ## 5. Pomysły na później

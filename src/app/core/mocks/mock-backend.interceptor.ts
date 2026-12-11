@@ -51,7 +51,7 @@ function route(req: HttpRequest<unknown>, path: string, db: MockDb, save: () => 
     if (resource === 'reservations') {
         switch (req.method) {
             case 'GET':
-                return ok({ reservations: db.reservations, message: 'Reservations fetched' });
+                return ok({ reservations: db.reservations, message: 'Successfully downloaded reservations' });
             case 'POST': {
                 const body = req.body as CreateReservationModel;
                 const now = new Date().toISOString();
@@ -105,5 +105,5 @@ function ok(body: unknown, status = 200): Observable<HttpEvent<unknown>> {
 }
 
 function fail(status: number, message: string): Observable<never> {
-    return throwError(() => new HttpErrorResponse({ status, error: { message }, statusText: message }));
+    return throwError(() => new HttpErrorResponse({ status, error: { error: message }, statusText: message }));
 }

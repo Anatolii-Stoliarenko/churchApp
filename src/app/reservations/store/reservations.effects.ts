@@ -1,12 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, debounceTime, map, mergeMap, of, switchMap, tap } from 'rxjs';
+import { catchError, debounceTime, map, mergeMap, of, retry, switchMap, tap, throwError, timer } from 'rxjs';
 
 import * as ReservActions from './reservations.actions';
 import { ReservationService } from '../services/reservation.service';
 import { ToastService } from '../../core/services/toast.service';
 import { I18nService } from '../../core/i18n/i18n.service';
-import { errorMessage } from '../../core/utils/error.utils';
+import { errorMessage, isTransient } from '../../core/utils/error.utils';
 
 @Injectable()
 export class ReservationEffects {
@@ -20,6 +20,8 @@ export class ReservationEffects {
             ofType(ReservActions.getReservations),
             switchMap(() =>
                 this._reservations.getReservations().pipe(
+                    // The hosted API sometimes fails on a cold start; GET is safe to repeat.
+                    retry({ count: 2, delay: (error, attempt) => (isTransient(error) ? timer(attempt * 800) : throwError(() => error)) }),
                     map(response => ReservActions.getReservationsSuccess({ reservations: response.reservations ?? [], message: response.message })),
                     catchError(error => of(ReservActions.getReservationsFailure({ error: errorMessage(error) }))),
                 ),
