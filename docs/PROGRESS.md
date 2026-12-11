@@ -39,66 +39,66 @@ Legenda: ✅ zrobione · 🔄 w trakcie · ⏳ następne · 💡 pomysł
 - ✅ Poprawki przy okazji: efekt błędu edycji wysyłał akcję „add failure”, reducer logowania gubił błąd, logger importował złe środowisko.
 - ✅ **Sprawdzone z prawdziwym API** (`reservation-api-gamma.vercel.app`): 395 rezerwacji, format zgodny z modelem (sale, typy, statusy, godziny, koniec `00:00` = północ). Grafik i lista działają na tych danych.
 - ✅ Dopasowanie do API: komunikaty błędów czytane z pola `error` (tak odpowiada API), atrapa zwraca błędy w tym samym formacie; pobieranie listy ponawia próbę po błędzie 5xx (zimny start na Vercelu).
+- ✅ **Front pod nowy backend**: token w nagłówku, wylogowanie przy wygasłej sesji / blokadzie (z powrotem na stronę), przetłumaczone komunikaty konfliktu (409) i braku uprawnień (403), lista odświeżana po zalogowaniu i wylogowaniu, panel „Użytkownicy” na `GET/PATCH /users` (rola, blokada 7/30 dni, odblokowanie; na starym API dalej działa lista z rezerwacji). Atrapa (tryb mock) zachowuje się jak nowe API.
+- ✅ **Sprawdzone end-to-end** z lokalnym nowym backendem (baza w pamięci z kopią danych z API): logowanie, rezerwacja, zmiana roli, blokada, wygasła sesja.
 - ✅ Sprawdzone w przeglądarce (tryb mock): desktop i mobile, motywy, język, logowanie, zmiana statusu, nowa rezerwacja. Konsola bez błędów.
 
 ## 2. W trakcie
 
-- (nic – etap zamknięty, czeka na przegląd)
+- 🔄 **Czeka na wspólne wdrożenie** front + back (patrz 2a). Oba repo mają zmiany tylko lokalnie, nic nie jest wypchnięte.
+
+### 2a. Wdrożenie razem – lista kroków
+
+Branche: front `feature/ui-redesign-b`, back `fix/secrets-and-db-connection` (repo `reservation-api`).
+Nowy backend wymaga tokena przy zapisie, więc **stary front po wdrożeniu nowego backendu nie zapisze rezerwacji** – oba wdrażamy w tym samym oknie.
+
+1. **MongoDB Atlas** (Ty): zmienić hasło użytkownika bazy (stare jest w historii gita).
+2. **Vercel – projekt API** → Environment Variables: `MONGODB_URI` (nowy adres z nowym hasłem), `JWT_SECRET` (losowy, min. 48 znaków). Opcjonalnie `ADMIN_EMAILS`, `MODERATOR_EMAILS`, `CORS_ORIGINS` (domyślne wartości = obecne zachowanie).
+3. Merge branchy do `main` w obu repo, wdrożenie API, potem frontu.
+4. Po wdrożeniu wszyscy logują się ponownie (stare tokeny były podpisane starym sekretem) – to jedyna zmiana dla użytkowników.
+5. Sprawdzenie: logowanie, rezerwacja, zatwierdzenie, panel „Użytkownicy”.
+
+**Dane w bazie:** bez migracji. Kształt dokumentów się nie zmienia, istniejące hasła działają (`bcryptjs` czyta te same hashe), stare rezerwacje są zwracane jak dotąd (sprawdzone testem na kopii 395 rezerwacji z API).
 
 ## 3. Następne kroki (kolejność wykonania)
 
-1. ⏳ **Backend – najpierw S1 i S2** (zmiana hasła bazy, sekrety w zmiennych Vercel), potem B11 i S3/S4 – osobny branch w `reservation-api`, kontrakt API bez zmian.
-2. ⏳ Logowanie, rejestracja i zapis na prawdziwym API – do sprawdzenia przez kogoś z kontem.
-3. ⏳ Testy jednostkowe (Vitest – domyślny w Angular 22) dla: konfliktów, powtarzania, dat, tłumaczeń.
-4. ⏳ Dostępność: przejście klawiaturą po grafiku (strzałki), kontrasty w jasnym motywie dla wszystkich akcentów.
-5. ⏳ Widok tygodnia w grafiku (przełącznik dzień / tydzień).
-6. ⏳ Gdy będzie B2: interceptor dokładający `Authorization: Bearer` do żądań.
+1. ⏳ Wspólne wdrożenie (2a).
+2. ⏳ B4: rezerwacja wielu sal / tygodni jednym żądaniem (z transakcją – wszystko albo nic).
+3. ⏳ Reset hasła e-mailem (wymaga wyboru dostawcy poczty).
+4. ⏳ Testy jednostkowe frontu (Vitest) dla konfliktów, powtarzania, dat, tłumaczeń.
+5. ⏳ Dostępność: klawiatura w grafiku, kontrasty jasnego motywu dla wszystkich akcentów.
+6. ⏳ Widok tygodnia w grafiku.
 
 ## 4. Zadania do backendu
 
-Rzeczy, których front potrzebuje, a obecne API ich nie daje. Do zrobienia przy podmianie backendu.
+Status: ✅ zrobione na branchu `fix/secrets-and-db-connection` (lokalnie, testy 9/9) · ⏳ do zrobienia · 👤 wymaga Twojego działania.
 
-| # | Zadanie | Dlaczego |
-|---|---------|----------|
-| B1 | Endpointy użytkowników: `GET /users`, `PATCH /users/:id` (rola), `DELETE /users/:id`, reset hasła, blokada na N dni | Panel admina buduje listę z rezerwacji; osoby bez rezerwacji są niewidoczne, akcje są wyłączone |
-| B2 | Weryfikacja tokena po stronie API (nagłówek `Authorization: Bearer …`) i sprawdzanie ról przy PATCH/DELETE | Dziś każdy, kto zna endpoint, może zmieniać i usuwać rezerwacje; front ukrywa przyciski, ale to nie zabezpieczenie |
-| B3 | Sprawdzanie konfliktów terminów na serwerze (ta sama sala, nakładające się godziny) | Dziś konflikt sprawdza tylko front – dwie osoby naraz mogą zarezerwować to samo |
-| B4 | Tworzenie rezerwacji cyklicznych / wielu sal jednym żądaniem (`POST /reservations/batch` albo pole `repeat`) | Dziś front wysyła osobne żądanie na każdy tydzień i każdą salę; częściowy błąd zostawia część rezerwacji |
-| B5 | Filtrowanie po dacie po stronie API (`GET /reservations?from=&to=`) | Dziś pobierane są wszystkie rezerwacje naraz i filtrowane w przeglądarce |
-| B6 | Lista sal z API (nazwa, pojemność, opis) zamiast stałej listy w kodzie | Sale są „zaszyte” w enumie na froncie |
-| B7 | Stałe kody wartości (np. `BIG_CHAPEL` zamiast „Duża kaplica”) | Łatwiejsze tłumaczenia i zmiany nazw |
-| B8 | Zwracanie utworzonej / zmienionej rezerwacji w odpowiedzi POST/PATCH (dziś tylko `message`) | Front musi po każdej zmianie pobierać całą listę od nowa |
-| B9 | Ujednolicony format błędów `{ message, code }` z kodami HTTP (401, 403, 404, 409) | Front pokazuje komunikat z `message`, a kod pozwoliłby go przetłumaczyć |
-| B11 | Rozgrzewanie funkcji / połączenia z bazą – pierwsze `GET /reservations` po przerwie zwraca 500 `FUNCTION_INVOCATION_FAILED` | Front ponawia próbę, ale zapis (POST/PATCH/DELETE) nie może być ponawiany automatycznie |
-| B12 | CORS: przepuszczane są tylko `http://localhost:4200` i dwie domeny produkcyjne – lista w `server.js`, warto przenieść do zmiennej środowiskowej | Inny port lub domena podglądu nie dostanie danych |
-| B10 | Odpowiedź `GET /reservations` z danymi kontaktowymi tylko dla zalogowanych | Dziś e-maile rezerwujących widzi każdy, także bez logowania |
+| # | Zadanie | Status |
+|---|---------|--------|
+| S1 | Adres bazy z hasłem w kodzie i w historii gita | ✅ kod czyta `MONGODB_URI` · 👤 **zmienić hasło w Atlas** i ustawić zmienną w Vercel |
+| S2 | Sekret JWT w kodzie | ✅ `JWT_SECRET` ze zmiennej · 👤 ustawić w Vercel |
+| S3 / B2 | Zapis bez logowania | ✅ token wymagany przy POST/PATCH/DELETE; rola i blokada czytane z bazy przy każdym żądaniu |
+| S4 | Klient sam podawał autora i status | ✅ autor z tokena, status liczony na serwerze (admin → zatwierdzona), przepuszczane tylko dozwolone pola |
+| B1 | Użytkownicy | ✅ `GET /users`, `PATCH /users/:id` (rola, blokada na N dni / odblokowanie) · ⏳ reset hasła e-mailem · usuwanie kont celowo pominięte (dane) |
+| B3 | Konflikty na serwerze | ✅ 409 przy nakładających się godzinach w tej samej sali (też przy edycji) |
+| B4 | Wiele sal / tygodni jednym żądaniem | ⏳ |
+| B5 | `?from=&to=` | ✅ (front jeszcze pobiera całość – można przełączyć później) |
+| B6, B7 | Sale z API, stałe kody wartości | ⏳ (wymagałoby migracji danych – świadomie odłożone) |
+| B8 | Rezerwacja w odpowiedzi POST/PATCH | ✅ |
+| B9 | Format błędów | ✅ zawsze `{ error }` + kody 400/401/403/404/409/503 |
+| B10 | E-maile tylko dla zalogowanych | ✅ |
+| B11 | 500 przy zimnym starcie | ✅ jedno połączenie, bez `process.exit`, 503 gdy baza niedostępna |
+| B12 | CORS | ✅ lista w `CORS_ORIGINS` (domyślnie jak dotąd) |
+| B13 | Rola przy rejestracji nie była zapisywana | ✅ |
+| B14 | `updatedAt` przy PATCH | ✅ `timestamps` w schemacie |
+| B15 | Blokada przy logowaniu, wygasły token | ✅ backend: 403 dla zablokowanych, token 8 h · front: wylogowanie z komunikatem i powrotem na stronę |
+
+Zmiana zachowania do akceptacji: gdy **właściciel** przesunie zatwierdzoną rezerwację (data, godziny, sala), wraca ona do „Oczekuje” – zatwierdzenie dotyczyło konkretnego terminu. Admin i moderator przesuwają bez zmiany statusu.
 
 ### 4a. Przegląd kodu `reservation-api` (11.12.2026)
 
-Repo: `reservation-api` (Express 4 + Mongoose 8, hosting Vercel). Kod przeczytany, **nic nie zmienione**.
-
-**Pilne – bezpieczeństwo**
-
-| # | Problem | Gdzie | Co zrobić |
-|---|---------|-------|-----------|
-| S1 | Adres bazy MongoDB **z loginem i hasłem** jest wpisany w kod i jest w historii gita (od commita „MongoDB”) | `config/database.js` | Zmienić hasło użytkownika bazy w MongoDB Atlas, adres przenieść do zmiennej `MONGODB_URI` w ustawieniach Vercel. Samo usunięcie z kodu nie wystarczy – stare hasło zostaje w historii |
-| S2 | Sekret JWT to stały napis z przykładu w kodzie | `routes/login.js`, `middleware/authenticateToken.js` | Losowy sekret w zmiennej `JWT_SECRET`; bez tego każdy może podrobić token |
-| S3 | Middleware sprawdzający token istnieje, ale jest wyłączony – `/reservations` (POST/PATCH/DELETE) są otwarte dla wszystkich | `server.js` | = B2: włączyć dla zapisu, sprawdzać rolę i właściciela |
-| S4 | Serwer przyjmuje całe body: przy POST klient sam podaje `user` i `status` (można dodać rezerwację jako ktoś inny i od razu „Approved”), przy PATCH można nadpisać `user`, `createdAt` | `routes/reservations.js` | Brać użytkownika z tokena, status liczyć na serwerze, przepuszczać tylko dozwolone pola |
-
-**Błędy**
-
-- B13 Rejestracja wylicza rolę (admin/moderator z listy e-maili), ale **nie zapisuje jej** – każde nowe konto dostaje `user`. Role nadawane są ręcznie skryptem `config/hint.js`.
-- B11 (wyjaśnione) Przy błędzie połączenia z bazą serwer robi `process.exit(1)` – na Vercelu kończy się to `FUNCTION_INVOCATION_FAILED` (500) przy zimnym starcie. Do poprawy: jedno zapamiętane połączenie, bez `process.exit`, czekanie na połączenie przed obsługą żądania; usunąć przestarzałe opcje `useNewUrlParser`/`useUnifiedTopology`.
-- B14 `updatedAt` nie zmienia się przy PATCH (hook `pre('save')` nie działa dla `findByIdAndUpdate`) – wystarczy `timestamps: true` w schemacie.
-- B15 Logowanie nie sprawdza `status` ani `lockUntil` użytkownika (pola już są w modelu – przydadzą się do blokady z B1). Token wygasa po 1 h, a front o tym nie wie – po włączeniu S3 trzeba obsłużyć 401 (wylogowanie).
-
-**Zgodność z frontem (sprawdzone)**
-
-- Kody błędów: zły login i istniejący e-mail → **400** `{ error }` (nie 401/409); atrapa we froncie zwraca teraz to samo.
-- `PATCH` zwraca już zmienioną rezerwację (B8 – brakuje tylko w `POST`); `GET` zwraca też pole `__v` (nieużywane).
-- CORS (B12): dozwolone są `localhost:4200` i dwie domeny produkcyjne na Vercelu – lista w `server.js`.
-- Model użytkownika ma już pola `phone`, `contactEmail`, `status`, `lockUntil`, `resetPasswordToken` – B1 nie wymaga zmian w bazie, tylko tras.
+Wnioski z przeglądu są w tabeli powyżej. Dokumentacja endpointów i zmiennych: `README.md` w repo API.
+Lokalnie: `npm run dev` (z plikiem `.env`), `npm test` (baza w pamięci – pierwsze uruchomienie pobiera ok. 600 MB binarki MongoDB do cache).
 
 ## 5. Pomysły na później
 

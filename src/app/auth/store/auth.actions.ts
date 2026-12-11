@@ -28,3 +28,6 @@ export const register = createAction(ActionTypes.REGISTER, props<{ payload: Regi
 export const registerSuccess = createAction(ActionTypes.REGISTER_SUCCESS, props<{ message: string }>());
 
 export const registerFailure = createAction(ActionTypes.REGISTER_FAILURE, props<{ error: string }>());
+
+/** The API rejected the token (expired) or the account was blocked – the session ends. */
+export const sessionExpired = createAction('[Auth] Session expired', props<{ reason: 'expired' | 'blocked' }>());

@@ -9,5 +9,5 @@ export const authReducer = createReducer<AuthState>(
     on(AuthActions.loginSuccess, (state, { user, token, message }) => ({ ...state, user, token, loading: false, message })),
     on(AuthActions.loginFailure, AuthActions.registerFailure, (state, { error }) => ({ ...state, loading: false, error })),
     on(AuthActions.registerSuccess, (state, { message }) => ({ ...state, loading: false, message })),
-    on(AuthActions.logout, state => ({ ...state, user: null, token: null, error: null })),
+    on(AuthActions.logout, AuthActions.sessionExpired, state => ({ ...state, user: null, token: null, error: null })),
 );

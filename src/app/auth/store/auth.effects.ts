@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -23,7 +24,9 @@ export class AuthEffects {
             mergeMap(action =>
                 this._auth.login(action.payload).pipe(
                     map(response => AuthActions.loginSuccess({ user: response.user, token: response.token, message: response.message })),
-                    catchError(error => of(AuthActions.loginFailure({ error: errorMessage(error) }))),
+                    catchError(error =>
+                        of(AuthActions.loginFailure({ error: error instanceof HttpErrorResponse && error.status === 403 ? 'blocked' : errorMessage(error) })),
+                    ),
                 ),
             ),
         ),
@@ -50,7 +53,7 @@ export class AuthEffects {
         () =>
             this._actions$.pipe(
                 ofType(AuthActions.loginFailure),
-                tap(() => this._toast.error(this._i18n.t('toast.loginFailed'))),
+                tap(({ error }) => this._toast.error(this._i18n.t(error === 'blocked' ? 'toast.blocked' : error ? 'toast.loginFailed' : 'toast.error'))),
             ),
         { dispatch: false },
     );
@@ -63,6 +66,21 @@ export class AuthEffects {
                     this._auth.clearSession();
                     this._router.navigate(['/login']);
                     this._toast.info(this._i18n.t('toast.loggedOut'));
+                }),
+            ),
+        { dispatch: false },
+    );
+
+    /** The API rejected the token: clear the session and ask to log in again, then come back. */
+    sessionExpired$ = createEffect(
+        () =>
+            this._actions$.pipe(
+                ofType(AuthActions.sessionExpired),
+                tap(({ reason }) => {
+                    this._auth.clearSession();
+                    const returnUrl = this._router.url.startsWith('/login') ? undefined : this._router.url;
+                    this._router.navigate(['/login'], { queryParams: returnUrl ? { returnUrl } : {} });
+                    this._toast.error(this._i18n.t(reason === 'blocked' ? 'toast.blocked' : 'toast.sessionExpired'));
                 }),
             ),
         { dispatch: false },

@@ -28,7 +28,8 @@ export const STATUSES: ReservationStatus[] = [ReservationStatus.APPROVED, Reserv
 export interface UserModel {
     id: string;
     name: string;
-    email: string;
+    /** Omitted by the API for guests. */
+    email?: string;
     phone?: string;
     contactEmail?: string;
     role: UserRole | string;

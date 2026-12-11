@@ -2,7 +2,7 @@
     <header class="page-head">
         <div>
             <h1>{{ 'admin.title' | t }}</h1>
-            <p class="page-head__sub">{{ 'admin.sub' | t }}</p>
+            <p class="page-head__sub">{{ (accounts.supported() ? 'admin.subManaged' : 'admin.sub') | t }}</p>
         </div>
         <div class="page-head__actions">
             <label class="search">
@@ -35,7 +35,11 @@
                         <span class="user__name">{{ user.name }}</span>
                         <span class="user__meta">{{ user.email }}</span>
                     </span>
+                    @if (user.blockedUntil) {
+                    <span class="badge badge--danger">{{ 'admin.blockedBadge' | t }}</span>
+                    } @else {
                     <span class="badge badge--neutral">{{ user.role | tv: 'roles' }}</span>
+                    }
                     <span class="user__count muted">{{ 'admin.reservations' | t: { count: user.total } }}</span>
                 </button>
             </li>
@@ -54,6 +58,9 @@
                 <div>
                     <h2>{{ user.name }}</h2>
                     <a [href]="'mailto:' + user.email">{{ user.email }}</a>
+                    @if (user.blockedUntil) {
+                    <span class="badge badge--danger">{{ 'admin.blockedBadge' | t }}</span>
+                    }
                 </div>
             </div>
 
@@ -91,13 +98,43 @@
                 }
             </ul>
 
-            <div class="actions">
-                <p class="notice notice--info"><app-icon name="info" [size]="16" />{{ 'common.backendMissing' | t }}</p>
-                <button type="button" class="btn" disabled><app-icon name="key" [size]="16" />{{ 'admin.resetPassword' | t }}</button>
-                <button type="button" class="btn" disabled><app-icon name="ban" [size]="16" />{{ 'admin.banFor' | t: { days: 7 } }}</button>
-                <button type="button" class="btn btn--danger" disabled><app-icon name="trash" [size]="16" />{{ 'admin.removeAccount' | t }}</button>
+            @if (user.managed) {
+            <div class="manage">
+                <h3>{{ 'admin.role' | t }}</h3>
+                <div class="segmented segmented--full" role="group" [attr.aria-label]="'admin.role' | t">
+                    @for (role of roles; track role) {
+                    <button type="button" [attr.aria-pressed]="user.role === role" [disabled]="busy() || isSelf()" (click)="setRole(user, role)">
+                        {{ role | tv: 'roles' }}
+                    </button>
+                    }
+                </div>
+
+                <h3>{{ 'admin.access' | t }}</h3>
+                @if (user.blockedUntil) {
+                <p class="notice notice--danger"><app-icon name="ban" [size]="16" />{{ 'admin.blockedUntil' | t: { date: formatStamp(user.blockedUntil) } }}</p>
+                <button type="button" class="btn" [disabled]="busy()" (click)="unblock(user)">
+                    <app-icon name="check" [size]="16" />{{ 'admin.unblock' | t }}
+                </button>
+                } @else {
+                <div class="row">
+                    @for (days of [7, 30]; track days) {
+                    <button type="button" class="btn" [disabled]="busy() || isSelf()" (click)="block(user, days)">
+                        <app-icon name="ban" [size]="16" />{{ 'admin.banFor' | t: { days } }}
+                    </button>
+                    }
+                </div>
+                } @if (isSelf()) {
+                <p class="muted small">{{ 'admin.selfHint' | t }}</p>
+                }
+
+                <button type="button" class="btn" disabled [attr.title]="'admin.resetHint' | t">
+                    <app-icon name="key" [size]="16" />{{ 'admin.resetPassword' | t }}
+                </button>
+                <p class="muted small">{{ 'admin.resetHint' | t }}</p>
             </div>
             } @else {
+            <p class="notice notice--info"><app-icon name="info" [size]="16" />{{ 'common.backendMissing' | t }}</p>
+            } } @else {
             <div class="empty-state">
                 <app-icon name="users" [size]="32" />
                 <p>{{ 'admin.pick' | t }}</p>

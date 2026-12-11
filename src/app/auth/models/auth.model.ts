@@ -37,3 +37,28 @@ export interface LoginResponse {
     user: CurrentUserInterface;
     message: string;
 }
+
+/** Account as returned by GET /users (admin only). */
+export interface UserAccount {
+    id: string;
+    name: string;
+    email: string;
+    role: UserRole;
+    phone?: string | null;
+    contactEmail?: string | null;
+    status?: string;
+    lockUntil?: string | null;
+    lastLogin?: string | null;
+    createdAt?: string;
+}
+
+export interface UsersResponse {
+    users: UserAccount[];
+    message: string;
+}
+
+/** PATCH /users/:id body: blockDays 0 unblocks. */
+export interface UpdateUserPayload {
+    role?: UserRole;
+    blockDays?: number;
+}

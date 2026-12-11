@@ -8,13 +8,14 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { routes } from './app.routes';
 import { effects, reducers } from './shared/store';
 import { mockBackendInterceptor } from './core/mocks/mock-backend.interceptor';
+import { authInterceptor } from './auth/services/auth.interceptor';
 import { I18nTitleStrategy } from './core/i18n/i18n-title.strategy';
 
 export const appConfig: ApplicationConfig = {
     providers: [
         provideZonelessChangeDetection(),
         provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
-        provideHttpClient(withInterceptors([mockBackendInterceptor])),
+        provideHttpClient(withInterceptors([authInterceptor, mockBackendInterceptor])),
         provideStore(reducers),
         provideEffects(effects),
         provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),

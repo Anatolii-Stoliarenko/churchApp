@@ -8,6 +8,7 @@ export interface MockUser {
     email: string;
     password: string;
     role: UserRole;
+    lockUntil?: string | null;
 }
 
 export interface MockDb {
@@ -16,7 +17,7 @@ export interface MockDb {
     reservations: FetchedReservationModel[];
 }
 
-export const MOCK_DB_VERSION = 1;
+export const MOCK_DB_VERSION = 2;
 
 /**
  * Test accounts for the `mock` configuration only (see README → "Dane testowe").
