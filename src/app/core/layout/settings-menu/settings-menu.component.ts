@@ -10,6 +10,7 @@ import { environment } from '../../../../environments/environment';
 import { VERSION } from '../../../../environments/version';
 import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
 import { SegmentedComponent } from '@shared/ui/molecules/segmented/segmented.component';
+import { PwaService } from '../../pwa/pwa.service';
 
 @Component({
     selector: 'app-settings-menu',
@@ -25,6 +26,7 @@ import { SegmentedComponent } from '@shared/ui/molecules/segmented/segmented.com
 export class SettingsMenuComponent {
     protected readonly theme = inject(ThemeService);
     protected readonly i18n = inject(I18nService);
+    protected readonly pwa = inject(PwaService);
     private readonly _host = inject(ElementRef<HTMLElement>);
     private readonly _storage = inject(StorageService);
 

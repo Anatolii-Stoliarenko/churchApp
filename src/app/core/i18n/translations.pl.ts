@@ -25,6 +25,11 @@ export const PL = {
         version: 'Wersja {{version}}',
         mockMode: 'Dane testowe',
     },
+    pwa: {
+        install: 'Zainstaluj aplikację',
+        offline: 'Brak połączenia – widzisz ostatnio pobrane dane. Zmiany zapiszesz po powrocie sieci.',
+        updateReady: 'Jest nowa wersja aplikacji – wczyta się przy następnym przejściu.',
+    },
     accents: {
         amber: 'Bursztyn',
         emerald: 'Szmaragd',

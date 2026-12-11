@@ -35,7 +35,8 @@
                 { "type": "initial", "maximumWarning": "500kB", "maximumError": "1mb" },
                 { "type": "anyComponentStyle", "maximumWarning": "6kB", "maximumError": "10kB" }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "serviceWorker": "ngsw-config.json"
             },
             "mock-production": {
               "budgets": [
@@ -43,6 +44,7 @@
                 { "type": "anyComponentStyle", "maximumWarning": "6kB", "maximumError": "10kB" }
               ],
               "outputHashing": "all",
+              "serviceWorker": "ngsw-config.json",
               "fileReplacements": [{ "replace": "src/environments/environment.ts", "with": "src/environments/environment.mock.ts" }]
             },
             "development": {

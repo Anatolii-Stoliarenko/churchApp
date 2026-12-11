@@ -29,6 +29,11 @@ export const EN: Translations = {
         version: 'Version {{version}}',
         mockMode: 'Test data',
     },
+    pwa: {
+        install: 'Install the app',
+        offline: 'No connection – you see the last downloaded data. Changes can be saved once you are back online.',
+        updateReady: 'A new version is ready – it loads on your next page change.',
+    },
     accents: {
         amber: 'Amber',
         emerald: 'Emerald',

@@ -1,0 +1,23 @@
+{
+  "name": "Foksal 8 – rezerwacje sal",
+  "short_name": "Foksal 8",
+  "description": "Grafik i rezerwacje sal przy Foksal 8.",
+  "lang": "pl",
+  "start_url": "/schedule",
+  "scope": "/",
+  "id": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e1116",
+  "theme_color": "#0e1116",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Zarezerwuj salę", "short_name": "Rezerwuj", "url": "/book", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Lista rezerwacji", "short_name": "Lista", "url": "/list", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

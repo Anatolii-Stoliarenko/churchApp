@@ -67,6 +67,13 @@
             </app-segmented>
         </div>
 
+        @if (pwa.canInstall()) {
+            <button type="button" appButton variant="primary" block (click)="pwa.install()">
+                <app-icon name="download" [size]="16" />
+                {{ 'pwa.install' | t }}
+            </button>
+        }
+
         <footer class="panel__footer">
             <span>{{ 'settings.version' | t: { version } }}</span>
             @if (mock) {

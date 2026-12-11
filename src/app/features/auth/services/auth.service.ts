@@ -8,12 +8,14 @@ import { SESSION_KEYS } from '@core/config/storage-keys';
 import { ApiResponse } from '@features/reservations/models/reservations.model';
 import { CurrentUserInterface, LoginInterface, LoginResponse, RegisterInterface } from '../models/auth.model';
 import * as AuthActions from '../store/auth.actions';
+import { PwaService } from '@core/pwa/pwa.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
     private readonly _api = inject(ApiService);
     private readonly _store = inject(Store);
     private readonly _storage = inject(StorageService);
+    private readonly _pwa = inject(PwaService);
 
     getCurrentUser(): CurrentUserInterface | null {
         return this._storage.get<CurrentUserInterface>(SESSION_KEYS.CURRENT_USER, 'session');
@@ -31,6 +33,8 @@ export class AuthService {
     clearSession(): void {
         this._storage.remove(SESSION_KEYS.CURRENT_USER, 'session');
         this._storage.remove(SESSION_KEYS.AUTH_TOKEN, 'session');
+        // Cached API answers of a logged-in user may hold e-mails: do not keep them on the device.
+        void this._pwa.clearDataCache();
     }
 
     /** Restores the login after a page reload (session storage, same keys as before). */
