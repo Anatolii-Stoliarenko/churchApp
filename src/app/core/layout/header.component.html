@@ -15,10 +15,12 @@
     </nav>
 
     <div class="actions">
-        <a routerLink="/book" class="btn btn--primary book">
-            <app-icon name="plus" [size]="18" [stroke]="2.4" />
-            {{ 'nav.book' | t }}
-        </a>
+        @if (user()) {
+            <a routerLink="/book" class="btn btn--primary book">
+                <app-icon name="plus" [size]="18" [stroke]="2.4" />
+                {{ 'nav.book' | t }}
+            </a>
+        }
         <app-settings-menu />
         @if (user(); as current) {
             <div class="account">
@@ -50,9 +52,11 @@
         <app-icon name="list" [size]="22" />
         <span>{{ 'nav.list' | t }}</span>
     </a>
-    <a routerLink="/book" routerLinkActive="is-active" class="fab" [attr.aria-label]="'nav.book' | t">
-        <app-icon name="plus" [size]="26" [stroke]="2.4" />
-    </a>
+    @if (user()) {
+        <a routerLink="/book" routerLinkActive="is-active" class="fab" [attr.aria-label]="'nav.book' | t">
+            <app-icon name="plus" [size]="26" [stroke]="2.4" />
+        </a>
+    }
     @if (isAdmin()) {
         <a routerLink="/admin" routerLinkActive="is-active" ariaCurrentWhenActive="page">
             <app-icon name="users" [size]="22" />

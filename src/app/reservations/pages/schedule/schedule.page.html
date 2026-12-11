@@ -64,7 +64,7 @@
         />
         } @if (!isMonth() && !loading() && !summary().total) {
         <p class="empty muted">
-            {{ 'schedule.empty' | t }} @if (!isPast()) {
+            {{ 'schedule.empty' | t }} @if (!isPast() && user()) {
             <a [routerLink]="['/book']" [queryParams]="{ date: selectedDay() }">{{ 'nav.book' | t }}</a>
             }
         </p>
