@@ -1,10 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, debounceTime, filter, map, mergeMap, of, retry, switchMap, tap, throwError, timer } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { catchError, debounceTime, filter, map, mergeMap, of, retry, tap, throwError, timer, withLatestFrom } from 'rxjs';
 
 import * as ReservActions from './reservations.actions';
 import * as AuthActions from '../../auth/store/auth.actions';
+import { coverageSelector } from './reservations.selectors';
+import { Coverage, DateRange } from './reservation.state';
+import { monthEnd, monthStart } from '../../core/utils/date.utils';
 import { ReservationService } from '../services/reservation.service';
 import { ToastService } from '../../core/services/toast.service';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -13,9 +17,20 @@ import { errorMessage, isTransient } from '../../core/utils/error.utils';
 /** Error marker for failures that already ended the session (no second toast). */
 const SESSION_ENDED = 'session-ended';
 
+/** The smallest single range that refreshes everything loaded; null when nothing is loaded yet. */
+function reloadRange(coverage: Coverage): DateRange | null {
+    if (coverage.all) return {};
+    const starts = [...coverage.months, ...(coverage.openFrom ? [coverage.openFrom] : [])].sort();
+    if (!starts.length) return null;
+    const from = monthStart(starts[0]);
+    if (coverage.openFrom) return { from };
+    return { from, to: monthEnd(coverage.months[coverage.months.length - 1]) };
+}
+
 @Injectable()
 export class ReservationEffects {
     private readonly _actions$ = inject(Actions);
+    private readonly _store = inject(Store);
     private readonly _reservations = inject(ReservationService);
     private readonly _toast = inject(ToastService);
     private readonly _i18n = inject(I18nService);
@@ -23,11 +38,12 @@ export class ReservationEffects {
     getReservations$ = createEffect(() =>
         this._actions$.pipe(
             ofType(ReservActions.getReservations),
-            switchMap(() =>
-                this._reservations.getReservations().pipe(
+            // Several ranges can load at the same time (a week across two months, the list).
+            mergeMap(({ range }) =>
+                this._reservations.getReservations(range).pipe(
                     // The hosted API sometimes fails on a cold start; GET is safe to repeat.
                     retry({ count: 2, delay: (error, attempt) => (isTransient(error) ? timer(attempt * 800) : throwError(() => error)) }),
-                    map(response => ReservActions.getReservationsSuccess({ reservations: response.reservations ?? [], message: response.message })),
+                    map(response => ReservActions.getReservationsSuccess({ range, reservations: response.reservations ?? [], message: response.message })),
                     catchError(error => of(ReservActions.getReservationsFailure({ error: this._error(error) }))),
                 ),
             ),
@@ -75,7 +91,18 @@ export class ReservationEffects {
         this._actions$.pipe(
             ofType(AuthActions.loginSuccess, AuthActions.logout, AuthActions.sessionExpired),
             filter(action => action.type !== AuthActions.loginSuccess.type || !!(action as { message?: string }).message),
-            map(() => ReservActions.getReservations()),
+            map(() => ReservActions.reloadReservations()),
+        ),
+    );
+
+    /** Fetches again only what is already loaded: one request over the loaded span. */
+    reload$ = createEffect(() =>
+        this._actions$.pipe(
+            ofType(ReservActions.reloadReservations),
+            withLatestFrom(this._store.select(coverageSelector)),
+            map(([, coverage]) => reloadRange(coverage)),
+            filter((range): range is DateRange => range !== null),
+            map(range => ReservActions.getReservations({ range })),
         ),
     );
 
@@ -84,7 +111,7 @@ export class ReservationEffects {
         this._actions$.pipe(
             ofType(ReservActions.addReservationsSuccess, ReservActions.updateReservationsSuccess, ReservActions.deleteReservationsSuccess),
             debounceTime(150),
-            map(() => ReservActions.getReservations()),
+            map(() => ReservActions.reloadReservations()),
         ),
     );
 

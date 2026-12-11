@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnInit, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -89,6 +89,14 @@ export class BookingPage implements OnInit {
         }
     });
 
+    constructor() {
+        // Conflicts are checked against the months the booking falls in.
+        effect(() => {
+            const dates = this.dates();
+            untracked(() => this._service.ensureDays(dates));
+        });
+    }
+
     ngOnInit(): void {
         const date = this.date();
         const start = this.start();
@@ -155,7 +163,7 @@ export class BookingPage implements OnInit {
             return;
         }
         this.submitted.set(true);
-        this._router.navigate(['/schedule'], { queryParams: { day: this.form().date === todayString() ? null : this.form().date } });
+        this._router.navigate(['/schedule'], { queryParams: { view: 'day', day: this.form().date === todayString() ? null : this.form().date } });
     }
 
     protected formatDate(day: string, long = false): string {

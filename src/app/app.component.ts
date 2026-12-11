@@ -7,7 +7,6 @@ import { ThemeService } from './core/theme/theme.service';
 import { HeaderComponent } from './core/layout/header.component';
 import { ToastHostComponent } from './core/layout/toast-host.component';
 import { ConfirmDialogComponent } from './core/ui/confirm-dialog.component';
-import * as ReservationActions from './reservations/store/reservations.actions';
 
 @Component({
     selector: 'app-root',
@@ -33,6 +32,5 @@ export class AppComponent implements OnInit {
 
     ngOnInit(): void {
         this._auth.restoreUser();
-        this._store.dispatch(ReservationActions.getReservations());
     }
 }

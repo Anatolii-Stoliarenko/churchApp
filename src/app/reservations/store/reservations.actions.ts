@@ -1,6 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 
 import { CreateReservationModel, FetchedReservationModel, updateReservationInterface } from '../models/reservations.model';
+import { DateRange } from './reservation.state';
 
 export enum ActionTypes {
     SELECTED_DAY = '[Reserve] Selected day',
@@ -25,12 +26,18 @@ export enum ActionTypes {
 //select day
 export const selectedDay = createAction(ActionTypes.SELECTED_DAY, props<{ selectedDay: string }>());
 
-//get reservation
-export const getReservations = createAction(ActionTypes.GET_RESERVATIONS);
+//get reservations of a date range ({} = all)
+export const getReservations = createAction(ActionTypes.GET_RESERVATIONS, props<{ range: DateRange }>());
 
-export const getReservationsSuccess = createAction(ActionTypes.GET_RESERVATIONS_SUCCESS, props<{ message: string; reservations: FetchedReservationModel[] }>());
+export const getReservationsSuccess = createAction(
+    ActionTypes.GET_RESERVATIONS_SUCCESS,
+    props<{ message: string; range: DateRange; reservations: FetchedReservationModel[] }>(),
+);
 
 export const getReservationsFailure = createAction(ActionTypes.GET_RESERVATIONS_FAILURE, props<{ error: string }>());
+
+/** Fetch again whatever is already loaded (after a change or a login). */
+export const reloadReservations = createAction('[Reserve] Reload loaded reservations');
 
 //add reservation
 export const addReservations = createAction(ActionTypes.ADD_RESERVATION, props<{ reservation: CreateReservationModel }>());

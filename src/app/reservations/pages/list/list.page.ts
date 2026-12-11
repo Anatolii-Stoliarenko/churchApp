@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -15,7 +15,7 @@ import { DayReservations, PLACES, PlaceType, ReservationStatus, ReservationType,
 
 type Range = 'upcoming' | 'week' | 'month' | 'past' | 'all';
 
-/** Filtered list of reservations grouped by day. Filtering is client-side (see docs/PROGRESS.md, B5). */
+/** Filtered list of reservations grouped by day. Upcoming ranges load from today on; past and all load everything. */
 @Component({
     selector: 'app-list-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -91,6 +91,13 @@ export class ListPage {
         return [...groups.values()];
     });
 
+    constructor() {
+        effect(() => {
+            const range = this.range();
+            untracked(() => (range === 'past' || range === 'all' ? this._service.ensureAll() : this._service.ensureFrom(todayString())));
+        });
+    }
+
     toggle<T>(list: WritableSignal<T[]>, value: T): void {
         list.update(items => (items.includes(value) ? items.filter(item => item !== value) : [...items, value]));
     }
@@ -104,13 +111,13 @@ export class ListPage {
     }
 
     open(id: string, date: string): void {
-        this._router.navigate(['/schedule'], { queryParams: { day: date, id } });
+        this._router.navigate(['/schedule'], { queryParams: { view: 'day', day: date, id } });
     }
 
     protected dayLabel(date: string): string {
         const today = todayString();
         if (date === today) return this._i18n.t('common.today');
         if (date === addDays(today, 1)) return this._i18n.t('common.tomorrow');
-        return this._i18n.formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' });
+        return this._i18n.formatDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     }
 }

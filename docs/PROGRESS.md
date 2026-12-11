@@ -73,7 +73,9 @@ Kolejność: merge back → wdrożenie API → `GET /health` i `GET /reservation
 3. ⏳ Reset hasła e-mailem (wymaga wyboru dostawcy poczty).
 4. ⏳ Testy jednostkowe frontu (Vitest) dla konfliktów, powtarzania, dat, tłumaczeń.
 5. ⏳ Dostępność: klawiatura w grafiku, kontrasty jasnego motywu dla wszystkich akcentów.
-6. ✅ Widok miesiąca w grafiku (przełącznik Dzień / Miesiąc, `?view=month`).
+6. ✅ Widok miesiąca w grafiku – domyślny (przełącznik Miesiąc / Dzień, `?view=day` dla dnia).
+7. ✅ Ładowanie po miesiącach: grafik pobiera tylko oglądany miesiąc (tydzień – 1 lub 2 miesiące), lista „Nadchodzące/7/30 dni” od bieżącego miesiąca, „Minione/Wszystkie” i panel „Użytkownicy” całość. Pobrane miesiące nie są pobierane drugi raz; po zmianie odświeżany jest tylko pobrany zakres. API: indeks na `date`.
+8. ✅ Rok w nagłówkach dni na liście.
 
 ## 4. Zadania do backendu
 
@@ -88,7 +90,7 @@ Status: ✅ zrobione na branchu `fix/secrets-and-db-connection` (lokalnie, testy
 | B1 | Użytkownicy | ✅ `GET /users`, `PATCH /users/:id` (rola, blokada na N dni / odblokowanie), skrypt `set-password` · ⏳ reset hasła e-mailem · usuwanie kont celowo pominięte (dane) |
 | B3 | Konflikty na serwerze | ✅ 409 przy nakładających się godzinach w tej samej sali (też przy edycji) |
 | B4 | Wiele sal / tygodni jednym żądaniem | ⏳ |
-| B5 | `?from=&to=` | ✅ (front jeszcze pobiera całość – można przełączyć później) |
+| B5 | `?from=&to=` | ✅ używane przez front (ładowanie po miesiącach) |
 | B6, B7 | Sale z API, stałe kody wartości | ⏳ (wymagałoby migracji danych – świadomie odłożone) |
 | B8 | Rezerwacja w odpowiedzi POST/PATCH | ✅ |
 | B9 | Format błędów | ✅ zawsze `{ error }` + kody 400/401/403/404/409/503 |

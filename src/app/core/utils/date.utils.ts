@@ -64,3 +64,29 @@ export function endSlotsAfter(start: string, toHour: number): string[] {
     }
     return ends;
 }
+
+/** 'yyyy-MM' of a 'yyyy-MM-dd' day. */
+export function monthOf(day: string): string {
+    return day.slice(0, 7);
+}
+
+export function monthStart(month: string): string {
+    return `${month}-01`;
+}
+
+export function monthEnd(month: string): string {
+    const [y, m] = month.split('-').map(Number);
+    return toDayString(new Date(y, m, 0));
+}
+
+/** Every 'yyyy-MM' from `first` to `last`, both included. */
+export function monthsBetween(first: string, last: string): string[] {
+    const months: string[] = [];
+    const [y, m] = first.split('-').map(Number);
+    const date = new Date(y, m - 1, 1);
+    while (toDayString(date).slice(0, 7) <= last) {
+        months.push(toDayString(date).slice(0, 7));
+        date.setMonth(date.getMonth() + 1);
+    }
+    return months;
+}

@@ -102,6 +102,8 @@ export class AdminPage implements OnInit {
 
     ngOnInit(): void {
         this.accounts.load();
+        // Statistics need every reservation.
+        this._service.ensureAll();
     }
 
     protected formatDate(day: string): string {
@@ -113,7 +115,7 @@ export class AdminPage implements OnInit {
     }
 
     openReservation(r: ReservationModel): void {
-        this._router.navigate(['/schedule'], { queryParams: { day: r.date, id: r.id } });
+        this._router.navigate(['/schedule'], { queryParams: { view: 'day', day: r.date, id: r.id } });
     }
 
     setRole(user: UserRow, role: UserRole): void {

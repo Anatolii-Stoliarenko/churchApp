@@ -3,10 +3,11 @@ import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 
 import { ApiService } from '../../core/services/api.service';
-import { addDays, rangesOverlap, toMinutes } from '../../core/utils/date.utils';
+import { addDays, monthEnd, monthOf, monthStart, rangesOverlap, toMinutes } from '../../core/utils/date.utils';
 import { CurrentUserInterface, UserRole } from '../../auth/models/auth.model';
 import { currentUserSelector } from '../../auth/store/auth.selectors';
-import { reservationsSelector } from '../store/reservations.selectors';
+import { coverageSelector, reservationsSelector } from '../store/reservations.selectors';
+import { Coverage, DateRange } from '../store/reservation.state';
 import * as ReservationActions from '../store/reservations.actions';
 import {
     ApiResponse,
@@ -33,10 +34,38 @@ export class ReservationService {
     readonly reservations = computed<ReservationModel[]>(() => this._reservations() ?? []);
     readonly currentUser = this._store.selectSignal(currentUserSelector);
     private readonly _reservations = this._store.selectSignal(reservationsSelector);
+    private readonly _coverage = this._store.selectSignal(coverageSelector);
+
+    // ====================== Loading by month ======================
+    /** Loads the months of these days that are not in the store yet (one request). */
+    ensureDays(days: string[]): void {
+        const coverage = this._coverage();
+        const missing = [...new Set(days.map(monthOf))].filter(month => !isCovered(coverage, month)).sort();
+        if (!missing.length) return;
+        this._load({ from: monthStart(missing[0]), to: monthEnd(missing[missing.length - 1]) });
+    }
+
+    /** Loads everything from the month of `day` onward (upcoming reservations). */
+    ensureFrom(day: string): void {
+        const coverage = this._coverage();
+        const month = monthOf(day);
+        if (coverage.all || (coverage.openFrom && coverage.openFrom <= month)) return;
+        this._load({ from: monthStart(month) });
+    }
+
+    /** Loads every reservation (past ones, statistics). */
+    ensureAll(): void {
+        if (!this._coverage().all) this._load({});
+    }
+
+    private _load(range: DateRange): void {
+        this._store.dispatch(ReservationActions.getReservations({ range }));
+    }
 
     // ====================== API (contract of reservation-api) ======================
-    getReservations(): Observable<ResponseReservationModel> {
-        return this._api.get('reservations');
+    getReservations(range: DateRange = {}): Observable<ResponseReservationModel> {
+        const query = new URLSearchParams(Object.entries(range).filter(([, value]) => !!value)).toString();
+        return this._api.get(query ? `reservations?${query}` : 'reservations');
     }
 
     addReservation(reservation: CreateReservationModel): Observable<ApiResponse> {
@@ -137,4 +166,8 @@ export class ReservationService {
     canRepeat(user: CurrentUserInterface | null): boolean {
         return user?.role === UserRole.ADMIN;
     }
+}
+
+function isCovered(coverage: Coverage, month: string): boolean {
+    return coverage.all || (!!coverage.openFrom && coverage.openFrom <= month) || coverage.months.includes(month);
 }

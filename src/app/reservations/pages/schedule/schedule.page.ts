@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe, TranslateValuePipe } from '../../../core/i18n/translate.pipe';
-import { isPastDay, parseDayString, toDayString, todayString } from '../../../core/utils/date.utils';
+import { addDays, isPastDay, parseDayString, startOfWeek, toDayString, todayString } from '../../../core/utils/date.utils';
 import { currentUserSelector } from '../../../auth/store/auth.selectors';
 import { loadingReservationsSelector } from '../../store/reservations.selectors';
 import { ReservationService } from '../../services/reservation.service';
@@ -46,7 +46,7 @@ export class SchedulePage {
     readonly id = input<string | undefined>();
     readonly view = input<string | undefined>();
 
-    protected readonly isMonth = computed(() => this.view() === 'month');
+    protected readonly isMonth = computed(() => this.view() !== 'day');
 
     protected readonly types = TYPES;
     protected readonly user = this._store.selectSignal(currentUserSelector);
@@ -88,12 +88,12 @@ export class SchedulePage {
     }
 
     setView(view: 'day' | 'month'): void {
-        this._navigate({ view: view === 'month' ? 'month' : null, id: null });
+        this._navigate({ view: view === 'day' ? 'day' : null, id: null });
     }
 
-    /** Month view: a tapped day opens in the day view. */
+    /** Month view (the default): a tapped day opens in the day view. */
     openDay(day: string): void {
-        this._navigate({ view: null, day: day === todayString() ? null : day, id: null });
+        this._navigate({ view: 'day', day: day === todayString() ? null : day, id: null });
     }
 
     moveMonth(step: number): void {
@@ -113,6 +113,15 @@ export class SchedulePage {
 
     closeDetails(): void {
         if (this.id()) this._navigate({ id: null });
+    }
+
+    constructor() {
+        // Only the visible month (month view) or week (day view, can span two months) is fetched.
+        effect(() => {
+            const day = this.selectedDay();
+            const days = this.isMonth() ? [day] : [startOfWeek(day), addDays(startOfWeek(day), 6)];
+            untracked(() => this._service.ensureDays(days));
+        });
     }
 
     bookSlot(slot: SlotPick): void {

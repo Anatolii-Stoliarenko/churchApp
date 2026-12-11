@@ -54,7 +54,12 @@ function route(req: HttpRequest<unknown>, path: string, db: MockDb, save: () => 
 
     if (resource === 'reservations') {
         if (req.method === 'GET') {
-            const reservations = db.reservations.map(r => (auth.user ? r : { ...r, user: { ...r.user, email: '' } }));
+            const query = new URL(req.urlWithParams).searchParams;
+            const from = query.get('from');
+            const to = query.get('to');
+            const reservations = db.reservations
+                .filter(r => (!from || r.date >= from) && (!to || r.date <= to))
+                .map(r => (auth.user ? r : { ...r, user: { ...r.user, email: '' } }));
             return ok({ reservations, message: 'Successfully downloaded reservations' });
         }
         if (!auth.user) return fail(auth.status, auth.error);
