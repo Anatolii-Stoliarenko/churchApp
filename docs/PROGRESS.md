@@ -49,16 +49,22 @@ Legenda: ✅ zrobione · 🔄 w trakcie · ⏳ następne · 💡 pomysł
 
 ### 2a. Wdrożenie razem – lista kroków
 
-Branche: front `feature/ui-redesign-b`, back `fix/secrets-and-db-connection` (repo `reservation-api`).
+Branche: front `feature/ui-redesign-b`, back `fix/secrets-and-db-connection` (repo `reservation-api`). Oba zawierają cały `main` – merge to przesunięcie (fast-forward), bez konfliktów.
 Nowy backend wymaga tokena przy zapisie, więc **stary front po wdrożeniu nowego backendu nie zapisze rezerwacji** – oba wdrażamy w tym samym oknie.
 
-1. **MongoDB Atlas** (Ty): zmienić hasło użytkownika bazy (stare jest w historii gita).
-2. **Vercel – projekt API** → Environment Variables: `MONGODB_URI` (nowy adres z nowym hasłem), `JWT_SECRET` (losowy, min. 48 znaków). Opcjonalnie `ADMIN_EMAILS`, `MODERATOR_EMAILS`, `CORS_ORIGINS` (domyślne wartości = obecne zachowanie).
-3. Merge branchy do `main` w obu repo, wdrożenie API, potem frontu.
-4. Po wdrożeniu wszyscy logują się ponownie (stare tokeny były podpisane starym sekretem) – to jedyna zmiana dla użytkowników.
-5. Sprawdzenie: logowanie, rezerwacja, zatwierdzenie, panel „Użytkownicy”.
+**Działa bez ustawień:** sekret tokenów (do czasu ustawienia `JWT_SECRET` używany jest dotychczasowy, więc nikt nie musi logować się ponownie), CORS, listy adminów/moderatorów, wersja Node (`engines` 24.x w obu repo), katalog builda frontu (`dist/res-app`, jak dotąd).
 
-**Dane w bazie:** bez migracji. Kształt dokumentów się nie zmienia, istniejące hasła działają (`bcryptjs` czyta te same hashe), stare rezerwacje są zwracane jak dotąd (sprawdzone testem na kopii 395 rezerwacji z API).
+**Jedyny warunek:** backend musi znać adres bazy. Kod nie ma go już w sobie, więc albo
+- a) w Vercel (projekt API → Settings → Environment Variables) jest `MONGODB_URI` z dotychczasowym adresem – bez zmiany hasła, albo
+- b) adres wraca tymczasowo do kodu (zgoda właściciela – i tak jest w historii gita).
+
+Bez tego API odpowie 503 „Database unavailable”.
+
+Kolejność: merge back → wdrożenie API → `GET /health` i `GET /reservations` → merge front → wdrożenie frontu → logowanie, rezerwacja, panel „Użytkownicy”.
+
+**Później (zalecane, nie blokuje):** nowe hasło bazy w Atlas + `MONGODB_URI`, losowy `JWT_SECRET` (wszyscy zalogują się ponownie). Zapomniane hasło do konta w aplikacji: `npm run set-password -- <e-mail>` w repo API (z `MONGODB_URI` w `.env`).
+
+**Dane w bazie:** bez migracji. Kształt dokumentów się nie zmienia, istniejące hasła działają (`bcryptjs` czyta te same hashe), stare konta i rezerwacje są obsługiwane (testy na dokumentach w starym kształcie, 11/11).
 
 ## 3. Następne kroki (kolejność wykonania)
 
@@ -76,10 +82,10 @@ Status: ✅ zrobione na branchu `fix/secrets-and-db-connection` (lokalnie, testy
 | # | Zadanie | Status |
 |---|---------|--------|
 | S1 | Adres bazy z hasłem w kodzie i w historii gita | ✅ kod czyta `MONGODB_URI` · 👤 **zmienić hasło w Atlas** i ustawić zmienną w Vercel |
-| S2 | Sekret JWT w kodzie | ✅ `JWT_SECRET` ze zmiennej · 👤 ustawić w Vercel |
+| S2 | Sekret JWT w kodzie | ✅ `JWT_SECRET` ze zmiennej (do czasu ustawienia – stary sekret, żeby nic nie przestało działać) · 👤 ustawić w Vercel |
 | S3 / B2 | Zapis bez logowania | ✅ token wymagany przy POST/PATCH/DELETE; rola i blokada czytane z bazy przy każdym żądaniu |
 | S4 | Klient sam podawał autora i status | ✅ autor z tokena, status liczony na serwerze (admin → zatwierdzona), przepuszczane tylko dozwolone pola |
-| B1 | Użytkownicy | ✅ `GET /users`, `PATCH /users/:id` (rola, blokada na N dni / odblokowanie) · ⏳ reset hasła e-mailem · usuwanie kont celowo pominięte (dane) |
+| B1 | Użytkownicy | ✅ `GET /users`, `PATCH /users/:id` (rola, blokada na N dni / odblokowanie), skrypt `set-password` · ⏳ reset hasła e-mailem · usuwanie kont celowo pominięte (dane) |
 | B3 | Konflikty na serwerze | ✅ 409 przy nakładających się godzinach w tej samej sali (też przy edycji) |
 | B4 | Wiele sal / tygodni jednym żądaniem | ⏳ |
 | B5 | `?from=&to=` | ✅ (front jeszcze pobiera całość – można przełączyć później) |
