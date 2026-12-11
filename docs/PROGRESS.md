@@ -73,7 +73,7 @@ Kolejność: merge back → wdrożenie API → `GET /health` i `GET /reservation
 3. ⏳ Reset hasła e-mailem (wymaga wyboru dostawcy poczty).
 4. ⏳ Testy jednostkowe frontu (Vitest) dla konfliktów, powtarzania, dat, tłumaczeń.
 5. ⏳ Dostępność: klawiatura w grafiku, kontrasty jasnego motywu dla wszystkich akcentów.
-6. ⏳ Widok tygodnia w grafiku.
+6. ✅ Widok miesiąca w grafiku (przełącznik Dzień / Miesiąc, `?view=month`).
 
 ## 4. Zadania do backendu
 

@@ -13,7 +13,22 @@
                 @if (!isToday()) {
                 <button type="button" class="btn btn--sm" (click)="goToday()">{{ 'common.today' | t }}</button>
                 }
+                <div class="segmented" role="group" [attr.aria-label]="'schedule.view' | t">
+                    <button type="button" [attr.aria-pressed]="!isMonth()" (click)="setView('day')">{{ 'schedule.dayView' | t }}</button>
+                    <button type="button" [attr.aria-pressed]="isMonth()" (click)="setView('month')">{{ 'schedule.monthView' | t }}</button>
+                </div>
+                @if (isMonth()) {
+                <div class="month-nav">
+                    <button type="button" class="btn btn--icon" (click)="moveMonth(-1)" [attr.aria-label]="'common.prevMonth' | t">
+                        <app-icon name="chevronLeft" [size]="18" />
+                    </button>
+                    <button type="button" class="btn btn--icon" (click)="moveMonth(1)" [attr.aria-label]="'common.nextMonth' | t">
+                        <app-icon name="chevronRight" [size]="18" />
+                    </button>
+                </div>
+                } @else {
                 <app-week-strip [selected]="selectedDay()" [busyDays]="busyDays()" (selectDay)="selectDay($event)" />
+                }
             </div>
         </header>
 
@@ -22,11 +37,23 @@
             <span><span class="type-dot" [class]="'type-dot type-dot--' + type"></span>{{ type | tv: 'types' }}</span>
             }
             <span><span class="pending-swatch"></span>{{ 'status.Pending' | t }}</span>
-            @if (!isPast()) {
+            @if (isMonth()) {
+            <span class="legend__hint">{{ 'schedule.monthHint' | t }}</span>
+            } @else if (!isPast()) {
             <span class="legend__hint">{{ (user() ? 'schedule.hint' : 'schedule.hintGuest') | t }}</span>
             }
         </div>
 
+        @if (isMonth()) {
+        <app-month-calendar
+            [month]="selectedDay()"
+            [selectedDay]="day() ? selectedDay() : null"
+            [selectedId]="selected()?.id ?? null"
+            [reservations]="monthReservations()"
+            (pickDay)="openDay($event)"
+            (pick)="open($event)"
+        />
+        } @else {
         <app-day-grid
             [day]="selectedDay()"
             [reservations]="dayReservations()"
@@ -35,8 +62,7 @@
             (pick)="open($event)"
             (pickSlot)="bookSlot($event)"
         />
-
-        @if (!loading() && !summary().total) {
+        } @if (!isMonth() && !loading() && !summary().total) {
         <p class="empty muted">
             {{ 'schedule.empty' | t }} @if (!isPast()) {
             <a [routerLink]="['/book']" [queryParams]="{ date: selectedDay() }">{{ 'nav.book' | t }}</a>

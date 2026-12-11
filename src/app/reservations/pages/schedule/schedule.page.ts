@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TranslatePipe, TranslateValuePipe } from '../../../core/i18n/translate.pipe';
-import { isPastDay, todayString } from '../../../core/utils/date.utils';
+import { isPastDay, parseDayString, toDayString, todayString } from '../../../core/utils/date.utils';
 import { currentUserSelector } from '../../../auth/store/auth.selectors';
 import { loadingReservationsSelector } from '../../store/reservations.selectors';
 import { ReservationService } from '../../services/reservation.service';
@@ -12,14 +12,25 @@ import { ReservationModel, ReservationStatus, TYPES } from '../../models/reserva
 import { WeekStripComponent } from '../../components/week-strip.component';
 import { DayGridComponent, SlotPick } from '../../components/day-grid.component';
 import { ReservationDetailsComponent } from '../../components/reservation-details.component';
+import { MonthCalendarComponent } from '../../components/month-calendar.component';
+import { IconComponent } from '../../../core/ui/icon.component';
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Day schedule. State lives in the URL (?day=&id=) so it survives reloads and can be shared. */
+/** Day or month schedule. State lives in the URL (?view=&day=&id=) so it survives reloads and can be shared. */
 @Component({
     selector: 'app-schedule-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [RouterLink, TranslatePipe, TranslateValuePipe, WeekStripComponent, DayGridComponent, ReservationDetailsComponent],
+    imports: [
+        RouterLink,
+        TranslatePipe,
+        TranslateValuePipe,
+        IconComponent,
+        WeekStripComponent,
+        DayGridComponent,
+        MonthCalendarComponent,
+        ReservationDetailsComponent,
+    ],
     templateUrl: './schedule.page.html',
     styleUrl: './schedule.page.scss',
     host: { '(document:keydown.escape)': 'closeDetails()' },
@@ -33,6 +44,9 @@ export class SchedulePage {
     /** Query params bound by withComponentInputBinding(). */
     readonly day = input<string | undefined>();
     readonly id = input<string | undefined>();
+    readonly view = input<string | undefined>();
+
+    protected readonly isMonth = computed(() => this.view() === 'month');
 
     protected readonly types = TYPES;
     protected readonly user = this._store.selectSignal(currentUserSelector);
@@ -42,25 +56,51 @@ export class SchedulePage {
         const day = this.day();
         return day && DAY_PATTERN.test(day) ? day : todayString();
     });
-    protected readonly isToday = computed(() => this.selectedDay() === todayString());
+    protected readonly isToday = computed(() =>
+        this.isMonth() ? this.selectedDay().slice(0, 7) === todayString().slice(0, 7) : this.selectedDay() === todayString(),
+    );
     protected readonly isPast = computed(() => isPastDay(this.selectedDay()));
 
     protected readonly dayReservations = computed(() => this._service.byDay(this.selectedDay()));
+    protected readonly monthReservations = computed(() => {
+        const prefix = this.selectedDay().slice(0, 7);
+        return this._service.reservations().filter(r => r.date.startsWith(prefix));
+    });
     protected readonly busyDays = computed(() => new Set(this._service.reservations().map(r => r.date)));
     protected readonly selected = computed(() => this._service.reservations().find(r => r.id === this.id()) ?? null);
 
     protected readonly summary = computed(() => {
-        const list = this.dayReservations();
+        const list = this.isMonth() ? this.monthReservations() : this.dayReservations();
         return {
             total: list.length,
             pending: list.filter(r => r.status !== ReservationStatus.APPROVED).length,
         };
     });
 
-    protected readonly title = computed(() => this._i18n.formatDate(this.selectedDay(), { weekday: 'long', day: 'numeric', month: 'long' }));
+    protected readonly title = computed(() =>
+        this.isMonth()
+            ? this._i18n.formatDate(this.selectedDay(), { month: 'long', year: 'numeric' })
+            : this._i18n.formatDate(this.selectedDay(), { weekday: 'long', day: 'numeric', month: 'long' }),
+    );
 
     selectDay(day: string): void {
         this._navigate({ day: day === todayString() ? null : day, id: null });
+    }
+
+    setView(view: 'day' | 'month'): void {
+        this._navigate({ view: view === 'month' ? 'month' : null, id: null });
+    }
+
+    /** Month view: a tapped day opens in the day view. */
+    openDay(day: string): void {
+        this._navigate({ view: null, day: day === todayString() ? null : day, id: null });
+    }
+
+    moveMonth(step: number): void {
+        const date = parseDayString(this.selectedDay());
+        date.setDate(1);
+        date.setMonth(date.getMonth() + step);
+        this.selectDay(toDayString(date));
     }
 
     goToday(): void {
