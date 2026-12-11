@@ -15,7 +15,6 @@ import {
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Store } from '@ngrx/store';
 import { debounceTime, retry, Subscription, throwError, timer } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
@@ -24,9 +23,9 @@ import { IconComponent } from '@shared/ui/atoms/icon/icon.component';
 import { ToastService } from '@core/services/toast.service';
 import { addDays, todayString } from '@shared/utils/date.utils';
 import { errorMessage, isTransient } from '@shared/utils/error.utils';
-import { currentUserSelector } from '@features/auth/store/auth.selectors';
-import { revisionSelector } from '../../store/reservations.selectors';
-import { ReservationService } from '../../services/reservation.service';
+import { AuthStore } from '@features/auth/store/auth.store';
+import { ReservationsStore } from '../../store/reservations.store';
+import { ReservationsApiService } from '../../services/reservations-api.service';
 import { ReservationRowComponent } from '../../ui/reservation-row/reservation-row.component';
 import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
 import { PageHeaderComponent } from '@shared/ui/molecules/page-header/page-header.component';
@@ -70,19 +69,18 @@ const PAGE_SIZE = 50;
     styleUrl: './list.page.scss',
 })
 export class ListPage {
-    private readonly _service = inject(ReservationService);
+    private readonly _api = inject(ReservationsApiService);
     private readonly _router = inject(Router);
     private readonly _i18n = inject(I18nService);
     private readonly _toast = inject(ToastService);
-    private readonly _store = inject(Store);
 
     protected readonly places = PLACES;
     protected readonly types = TYPES;
     protected readonly statuses = STATUSES;
     protected readonly ranges: Range[] = ['upcoming', 'week', 'month', 'past', 'all'];
 
-    protected readonly user = this._store.selectSignal(currentUserSelector);
-    private readonly _revision = this._store.selectSignal(revisionSelector);
+    protected readonly user = inject(AuthStore).user;
+    private readonly _revision = inject(ReservationsStore).revision;
 
     protected readonly search = signal('');
     protected readonly range = signal<Range>('upcoming');
@@ -196,7 +194,7 @@ export class ListPage {
         // A newer request (other filters) replaces the one still running.
         this._request?.unsubscribe();
         this.loading.set(true);
-        this._request = this._service
+        this._request = this._api
             .getPage(query, offset, PAGE_SIZE)
             .pipe(retry({ count: 2, delay: (error, attempt) => (isTransient(error) ? timer(attempt * 800) : throwError(() => error)) }))
             .subscribe({

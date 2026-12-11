@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Store } from '@ngrx/store';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { TranslatePipe, TranslateValuePipe } from '@core/i18n/translate.pipe';
@@ -15,7 +14,8 @@ import { ReservationService } from '@features/reservations/services/reservation.
 import { ReservationModel, ReservationStatus } from '@features/reservations/models/reservations.model';
 import { UpdateUserPayload, UserRole } from '../../models/auth.model';
 import { UsersService } from '../../services/users.service';
-import { currentUserSelector } from '../../store/auth.selectors';
+import { AuthStore } from '../../store/auth.store';
+import { ReservationsStore } from '@features/reservations/store/reservations.store';
 import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
 import { PageHeaderComponent } from '@shared/ui/molecules/page-header/page-header.component';
 import { BadgeComponent } from '@shared/ui/atoms/badge/badge.component';
@@ -61,12 +61,13 @@ interface UserRow {
 })
 export class AdminPage implements OnInit {
     private readonly _service = inject(ReservationService);
+    private readonly _reservations = inject(ReservationsStore);
     private readonly _router = inject(Router);
     private readonly _i18n = inject(I18nService);
     private readonly _confirm = inject(ConfirmService);
     private readonly _toast = inject(ToastService);
     protected readonly accounts = inject(UsersService);
-    protected readonly me = inject(Store).selectSignal(currentUserSelector);
+    protected readonly me = inject(AuthStore).user;
 
     protected readonly roles = [UserRole.USER, UserRole.MODERATOR, UserRole.ADMIN];
     protected readonly search = signal('');
@@ -123,7 +124,7 @@ export class AdminPage implements OnInit {
     ngOnInit(): void {
         this.accounts.load();
         // Statistics need every reservation.
-        this._service.ensureAll();
+        this._reservations.ensureAll();
     }
 
     protected formatDate(day: string): string {

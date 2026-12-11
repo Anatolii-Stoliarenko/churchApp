@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnInit, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Store } from '@ngrx/store';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { TranslatePipe, TranslateValuePipe } from '@core/i18n/translate.pipe';
 import { IconComponent } from '@shared/ui/atoms/icon/icon.component';
 import { endSlotsAfter, halfHourSlots, isPastDay, toMinutes, todayString } from '@shared/utils/date.utils';
-import { currentUserSelector } from '@features/auth/store/auth.selectors';
+import { AuthStore } from '@features/auth/store/auth.store';
+import { ReservationsStore } from '../../store/reservations.store';
 import { BookingConflict, BookingRequest, PLACES, PlaceType, ReservationType, TYPES } from '../../models/reservations.model';
 import { DAY_END_HOUR, DAY_START_HOUR, MAX_REPEAT_WEEKS, ReservationService } from '../../services/reservation.service';
 import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
@@ -38,6 +38,7 @@ type Step = 1 | 2 | 3;
 })
 export class BookingPage implements OnInit {
     private readonly _service = inject(ReservationService);
+    private readonly _reservations = inject(ReservationsStore);
     private readonly _router = inject(Router);
     private readonly _i18n = inject(I18nService);
 
@@ -46,7 +47,7 @@ export class BookingPage implements OnInit {
     readonly start = input<string | undefined>();
     readonly place = input<string | undefined>();
 
-    protected readonly user = inject(Store).selectSignal(currentUserSelector);
+    protected readonly user = inject(AuthStore).user;
     protected readonly canRepeat = computed(() => this._service.canRepeat(this.user()));
     protected readonly willBeApproved = computed(() => this._service.initialStatus(this.user()) === 'Approved');
 
@@ -108,7 +109,7 @@ export class BookingPage implements OnInit {
         // Conflicts are checked against the months the booking falls in.
         effect(() => {
             const dates = this.dates();
-            untracked(() => this._service.ensureDays(dates));
+            untracked(() => this._reservations.ensureDays(dates));
         });
     }
 

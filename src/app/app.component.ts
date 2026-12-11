@@ -1,8 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Store } from '@ngrx/store';
 
-import { AuthService } from '@features/auth/services/auth.service';
 import { ThemeService } from '@core/theme/theme.service';
 import { HeaderComponent } from '@core/layout/header/header.component';
 import { ToastHostComponent } from '@core/layout/toast-host/toast-host.component';
@@ -24,17 +22,10 @@ import { PwaService } from '@core/pwa/pwa.service';
         <app-confirm-dialog />
     `,
 })
-export class AppComponent implements OnInit {
-    private readonly _auth = inject(AuthService);
-    private readonly _store = inject(Store);
-
+export class AppComponent {
     constructor() {
         // Applies the stored theme before the first paint of any page.
         inject(ThemeService);
         inject(PwaService);
-    }
-
-    ngOnInit(): void {
-        this._auth.restoreUser();
     }
 }

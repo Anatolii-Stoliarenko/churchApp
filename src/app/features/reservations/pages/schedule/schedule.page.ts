@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Store } from '@ngrx/store';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { addDays, isPastDay, parseDayString, startOfWeek, toDayString, todayString } from '@shared/utils/date.utils';
-import { currentUserSelector } from '@features/auth/store/auth.selectors';
-import { loadingReservationsSelector } from '../../store/reservations.selectors';
+import { AuthStore } from '@features/auth/store/auth.store';
+import { ReservationsStore } from '../../store/reservations.store';
 import { ReservationService } from '../../services/reservation.service';
 import { ReservationModel, ReservationStatus, TYPES } from '../../models/reservations.model';
 import { WeekStripComponent } from '../../ui/week-strip/week-strip.component';
@@ -49,7 +48,7 @@ const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 })
 export class SchedulePage {
     private readonly _router = inject(Router);
-    private readonly _store = inject(Store);
+    private readonly _store = inject(ReservationsStore);
     private readonly _i18n = inject(I18nService);
     private readonly _service = inject(ReservationService);
 
@@ -63,8 +62,8 @@ export class SchedulePage {
     protected readonly isMonth = computed(() => this.phone() || this.view() !== 'day');
 
     protected readonly types = TYPES;
-    protected readonly user = this._store.selectSignal(currentUserSelector);
-    protected readonly loading = this._store.selectSignal(loadingReservationsSelector);
+    protected readonly user = inject(AuthStore).user;
+    protected readonly loading = this._store.loading;
 
     protected readonly selectedDay = computed(() => {
         const day = this.day();
@@ -140,7 +139,7 @@ export class SchedulePage {
         effect(() => {
             const day = this.selectedDay();
             const days = this.isMonth() ? [day] : [startOfWeek(day), addDays(startOfWeek(day), 6)];
-            untracked(() => this._service.ensureDays(days));
+            untracked(() => this._store.ensureDays(days));
         });
     }
 

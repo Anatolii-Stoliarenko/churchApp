@@ -20,7 +20,7 @@ administrators and moderators approve, edit and delete reservations.
 
 ## Tech
 
-Angular 22 (standalone, signals, zoneless), NgRx 22, RxJS, TypeScript 6, SCSS with CSS variables (no UI library).
+Angular 22 (standalone, signals, zoneless), NgRx Signal Store (`@ngrx/signals` 22), RxJS, TypeScript 6, SCSS with CSS variables (no UI library).
 
 ## Running
 
@@ -60,7 +60,6 @@ src/app/
 │   ├── mocks/            test database and mock backend interceptor
 │   ├── pwa/              install prompt, offline state, app updates
 │   ├── services/         storage, logger, toasts
-│   ├── store/            root reducers and effects
 │   └── theme/            theme & accent service
 ├── shared/               reusable, no knowledge of features
 │   ├── ui/
@@ -69,12 +68,12 @@ src/app/
 │   │   └── organisms/    confirm dialog
 │   └── utils/            date, text and error helpers
 ├── features/
-│   ├── auth/             login & register, users admin page, guards, session store
+│   ├── auth/             login & register, users admin page, guards, `AuthStore` (session)
 │   └── reservations/
 │       ├── pages/        schedule, booking, list
 │       ├── ui/           day grid, month calendar, day agenda, reservation row, week strip, reservation details
 │       ├── services/     API calls, conflict checks, permissions
-│       ├── store/        reservations store
+│       ├── store/        `ReservationsStore` (loaded months, saving, reload after changes)
 │       └── models/
 └── pages/                not found
 ```
@@ -83,7 +82,8 @@ Rules:
 
 - UI follows atomic design: atoms → molecules → organisms → pages. A component only uses levels below it.
   Atoms and molecules reuse the classes from `src/styles/_components.scss`, so the look is defined in one place.
-- `shared` never imports from `features`. Features use `core`, `shared` and the models, store and services of another feature (e.g. the session from `auth`), never its pages or UI. `core` wires features together only in the app shell, the root store and the mocks.
+- `shared` never imports from `features`. Features use `core`, `shared` and the models, store and services of another feature (e.g. the session from `auth`), never its pages or UI. `core` wires features together only in the app shell and the mocks.
+- State lives in signal stores (`signalStore`, `providedIn: 'root'`): state, computed values and methods in one place, no actions or reducers. HTTP calls stay in services (`ReservationsApiService`, `AuthService`); rules and queries over loaded data in `ReservationService`.
 - Imports across areas use the aliases `@core/*`, `@shared/*` and `@features/*`; inside one area they stay relative.
 - API types come from the backend contract (`reservation-api/openapi.yaml`). After a change there run `npm run api:types`
   (default source: the sibling `reservation-api` folder; a path or URL can be passed after `--`) and commit the generated file.

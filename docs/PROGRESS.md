@@ -81,7 +81,7 @@ Kolejność: merge back → wdrożenie API → `GET /health` i `GET /reservation
 11. ✅ Struktura frontu: `core` / `shared` / `features` / `pages` z aliasami importów; UI w Atomic Design (`shared/ui/atoms|molecules|organisms`).
 12. ✅ PWA: instalacja, start bez sieci, ostatnie rezerwacje offline, pasek „brak połączenia”, aktualizacja przy następnym przejściu.
 13. ✅ Telefon: grafik zawsze w widoku miesiąca, dotknięty dzień pokazuje listę rezerwacji pod kalendarzem; widok dnia z godzinami na tablecie i desktopie.
-14. ⏭ Przejście z klasycznego NgRx na Signal Store (`@ngrx/signals`) – osobny krok.
+14. ✅ Signal Store (`@ngrx/signals`) zamiast klasycznego NgRx: `AuthStore` i `ReservationsStore`; usunięte akcje, reducery, efekty, selektory oraz `@ngrx/store`, `@ngrx/effects`, `@ngrx/store-devtools`. Sesja odtwarzana przy tworzeniu store, przeładowanie danych po zmianie użytkownika przez `effect`.
 
 ## 4. Zadania do backendu
 

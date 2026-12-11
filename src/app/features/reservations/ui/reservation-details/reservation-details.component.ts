@@ -9,6 +9,7 @@ import { halfHourSlots, toMinutes } from '@shared/utils/date.utils';
 import { CurrentUserInterface } from '@features/auth/models/auth.model';
 import { PLACES, PlaceType, ReservationModel, ReservationStatus, ReservationType, TYPES } from '../../models/reservations.model';
 import { DAY_END_HOUR, DAY_START_HOUR, ReservationService } from '../../services/reservation.service';
+import { ReservationsStore } from '../../store/reservations.store';
 import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
 import { StatusBadgeComponent } from '@shared/ui/molecules/status-badge/status-badge.component';
 import { TypeLabelComponent } from '@shared/ui/molecules/type-label/type-label.component';
@@ -31,6 +32,7 @@ interface EditForm {
 })
 export class ReservationDetailsComponent {
     private readonly _service = inject(ReservationService);
+    private readonly _store = inject(ReservationsStore);
     private readonly _confirm = inject(ConfirmService);
     private readonly _i18n = inject(I18nService);
 
@@ -68,11 +70,11 @@ export class ReservationDetailsComponent {
     }
 
     setStatus(status: ReservationStatus): void {
-        this._service.update(this.reservation().id, { status });
+        this._store.update(this.reservation().id, { status });
     }
 
     setType(type: ReservationType): void {
-        if (type !== this.reservation().type) this._service.update(this.reservation().id, { type });
+        if (type !== this.reservation().type) this._store.update(this.reservation().id, { type });
     }
 
     startEdit(): void {
@@ -88,7 +90,7 @@ export class ReservationDetailsComponent {
     saveEdit(): void {
         const form = this.form();
         if (!form || this.editError()) return;
-        this._service.update(this.reservation().id, form);
+        this._store.update(this.reservation().id, form);
         this.editing.set(false);
     }
 
@@ -101,7 +103,7 @@ export class ReservationDetailsComponent {
             danger: true,
         });
         if (confirmed) {
-            this._service.remove(this.reservation().id);
+            this._store.remove(this.reservation().id);
             this.close.emit();
         }
     }
