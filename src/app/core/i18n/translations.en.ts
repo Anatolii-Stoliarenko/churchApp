@@ -5,8 +5,8 @@ const plural = (one: string, other: string) => ({ one, few: other, many: other, 
 /** English texts. Room names are translated for display only; the API keeps the Polish values. */
 export const EN: Translations = {
     app: {
-        name: 'Parish',
-        nameAccent: 'rooms',
+        name: 'Foksal',
+        nameAccent: '8',
     },
     nav: {
         schedule: 'Schedule',

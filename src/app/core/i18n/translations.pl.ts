@@ -1,8 +1,8 @@
 /** Polish texts (default language). Plural keys use Intl.PluralRules forms: one / few / many / other. */
 export const PL = {
     app: {
-        name: 'Parafia',
-        nameAccent: 'sale',
+        name: 'Foksal',
+        nameAccent: '8',
     },
     nav: {
         schedule: 'Grafik',

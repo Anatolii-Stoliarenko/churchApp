@@ -15,7 +15,7 @@ export class I18nTitleStrategy extends TitleStrategy {
         super();
         effect(() => {
             const key = this._key();
-            const app = `${this._i18n.t('app.name')}.${this._i18n.t('app.nameAccent')}`;
+            const app = `${this._i18n.t('app.name')} ${this._i18n.t('app.nameAccent')}`;
             this._title.setTitle(key ? `${this._i18n.t(key)} · ${app}` : app);
         });
     }
