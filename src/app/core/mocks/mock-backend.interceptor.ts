@@ -35,14 +35,14 @@ function route(req: HttpRequest<unknown>, path: string, db: MockDb, save: () => 
     if (resource === 'login' && req.method === 'POST') {
         const { email, password } = req.body as LoginInterface;
         const user = db.users.find(u => u.email.toLowerCase() === email?.toLowerCase() && u.password === password);
-        if (!user) return fail(401, 'Invalid email or password');
+        if (!user) return fail(400, 'Invalid email or password');
         const { password: _password, ...publicUser } = user;
         return ok({ token: `mock-token-${user.id}`, user: publicUser, message: 'Login successful' });
     }
 
     if (resource === 'register' && req.method === 'POST') {
         const body = req.body as RegisterInterface;
-        if (db.users.some(u => u.email.toLowerCase() === body.email?.toLowerCase())) return fail(409, 'User already exists');
+        if (db.users.some(u => u.email.toLowerCase() === body.email?.toLowerCase())) return fail(400, 'User already exists');
         db.users.push({ id: `u-${Date.now()}`, name: body.name, email: body.email, password: body.password, role: UserRole.USER });
         save();
         return ok({ message: 'User registered successfully' }, 201);
