@@ -2,11 +2,12 @@ import { afterRenderEffect, ChangeDetectionStrategy, Component, ElementRef, inje
 
 import { ConfirmService } from './confirm.service';
 import { IconComponent } from '../../atoms/icon/icon.component';
+import { ButtonComponent } from '../../atoms/button/button.component';
 
 @Component({
     selector: 'app-confirm-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [IconComponent],
+    imports: [ButtonComponent, IconComponent],
     template: `
         <dialog #dialog class="dialog" (cancel)="$event.preventDefault(); confirm.answer(false)" aria-labelledby="confirm-title">
             @if (confirm.pending(); as request) {
@@ -16,14 +17,8 @@ import { IconComponent } from '../../atoms/icon/icon.component';
                 <h2 id="confirm-title">{{ request.title }}</h2>
                 <p class="muted">{{ request.message }}</p>
                 <div class="dialog__actions">
-                    <button type="button" class="btn" (click)="confirm.answer(false)">{{ request.cancelLabel }}</button>
-                    <button
-                        type="button"
-                        class="btn"
-                        [class.btn--danger]="request.danger"
-                        [class.btn--primary]="!request.danger"
-                        (click)="confirm.answer(true)"
-                    >
+                    <button type="button" appButton (click)="confirm.answer(false)">{{ request.cancelLabel }}</button>
+                    <button type="button" appButton [variant]="request.danger ? 'danger' : 'primary'" (click)="confirm.answer(true)">
                         {{ request.confirmLabel }}
                     </button>
                 </div>

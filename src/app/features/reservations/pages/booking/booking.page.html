@@ -1,12 +1,7 @@
 @let f = form();
 
 <section class="page booking">
-    <header class="page-head">
-        <div>
-            <h1>{{ 'booking.title' | t }}</h1>
-            <p class="page-head__sub">{{ 'booking.subtitle' | t }}</p>
-        </div>
-    </header>
+    <app-page-header [title]="'booking.title' | t" [subtitle]="'booking.subtitle' | t"> </app-page-header>
 
     <ol class="steps" [attr.aria-label]="'booking.title' | t">
         @for (s of [1, 2, 3]; track s) {
@@ -91,9 +86,9 @@
                     </span>
                     <span class="room__name">{{ room.place | tv: 'places' }}</span>
                     @if (room.busy) {
-                    <span class="badge badge--danger">{{ 'booking.busy' | t }}</span>
+                    <app-badge tone="danger">{{ 'booking.busy' | t }}</app-badge>
                     } @else {
-                    <span class="badge badge--approved">{{ 'booking.free' | t }}</span>
+                    <app-badge tone="approved">{{ 'booking.free' | t }}</app-badge>
                     } @if (room.busy) {
                     <span class="room__clash">
                         @for (clash of room.clashes.slice(0, 3); track clash.id) {
@@ -112,13 +107,9 @@
             <h2>{{ 'booking.detailsTitle' | t }}</h2>
             <div class="field">
                 <span>{{ 'types.label' | t }}</span>
-                <div class="segmented segmented--full" role="group">
-                    @for (type of types; track type) {
-                    <button type="button" [attr.aria-pressed]="f.type === type" (click)="patch({ type })">
-                        <span class="type-dot" [class]="'type-dot type-dot--' + type"></span>{{ type | tv: 'types' }}
-                    </button>
-                    }
-                </div>
+                <app-segmented full [options]="types" [value]="f.type" (valueChange)="patch({ type: $event })" [label]="'types.label' | t">
+                    <ng-template let-type><app-type-label [type]="type" /></ng-template>
+                </app-segmented>
             </div>
             <label class="field">
                 {{ 'booking.comment' | t }}
@@ -143,12 +134,12 @@
 
             <div class="panel__actions">
                 @if (step() > 1) {
-                <button type="button" class="btn" (click)="back()">
+                <button type="button" appButton (click)="back()">
                     <app-icon name="chevronLeft" [size]="16" />
                     {{ 'common.back' | t }}
                 </button>
                 }
-                <button type="submit" class="btn btn--primary" [disabled]="!stepValid() || submitted()">
+                <button type="submit" appButton variant="primary" [disabled]="!stepValid() || submitted()">
                     @if (step() === 3) { {{ (requestCount() > 1 ? 'booking.submitMany' : 'booking.submit') | t: { count: requestCount() } }} } @else { {{
                     'common.next' | t }}
                     <app-icon name="chevronRight" [size]="16" />

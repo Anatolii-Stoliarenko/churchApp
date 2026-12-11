@@ -16,7 +16,7 @@
 
     <div class="actions">
         @if (user()) {
-            <a routerLink="/book" class="btn btn--primary book">
+            <a routerLink="/book" appButton variant="primary" class="book">
                 <app-icon name="plus" [size]="18" [stroke]="2.4" />
                 {{ 'nav.book' | t }}
             </a>
@@ -24,17 +24,25 @@
         <app-settings-menu />
         @if (user(); as current) {
             <div class="account">
-                <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+                <app-avatar aria-hidden="true" [initials]="initials()" />
                 <span class="account__text">
                     <span class="account__name">{{ current.name }}</span>
                     <span class="account__role">{{ current.role | tv: 'roles' }}</span>
                 </span>
-                <button type="button" class="btn btn--icon btn--ghost" (click)="logout()" [attr.aria-label]="'nav.logout' | t" [attr.title]="'nav.logout' | t">
+                <button
+                    type="button"
+                    appButton
+                    size="icon"
+                    variant="ghost"
+                    (click)="logout()"
+                    [attr.aria-label]="'nav.logout' | t"
+                    [attr.title]="'nav.logout' | t"
+                >
                     <app-icon name="logout" [size]="18" />
                 </button>
             </div>
         } @else {
-            <a routerLink="/login" class="btn login">
+            <a routerLink="/login" appButton class="login">
                 <app-icon name="login" [size]="18" />
                 <span>{{ 'nav.login' | t }}</span>
             </a>

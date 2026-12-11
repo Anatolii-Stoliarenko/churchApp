@@ -16,6 +16,13 @@ import { ReservationModel, ReservationStatus } from '@features/reservations/mode
 import { UpdateUserPayload, UserRole } from '../../models/auth.model';
 import { UsersService } from '../../services/users.service';
 import { currentUserSelector } from '../../store/auth.selectors';
+import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
+import { PageHeaderComponent } from '@shared/ui/molecules/page-header/page-header.component';
+import { BadgeComponent } from '@shared/ui/atoms/badge/badge.component';
+import { TypeDotComponent } from '@shared/ui/atoms/type-dot/type-dot.component';
+import { AvatarComponent } from '@shared/ui/atoms/avatar/avatar.component';
+import { SegmentedComponent } from '@shared/ui/molecules/segmented/segmented.component';
+import { EmptyStateComponent } from '@shared/ui/molecules/empty-state/empty-state.component';
 
 interface UserRow {
     id: string;
@@ -36,7 +43,19 @@ interface UserRow {
 @Component({
     selector: 'app-admin-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FormsModule, TranslatePipe, TranslateValuePipe, IconComponent],
+    imports: [
+        EmptyStateComponent,
+        SegmentedComponent,
+        AvatarComponent,
+        TypeDotComponent,
+        BadgeComponent,
+        PageHeaderComponent,
+        ButtonComponent,
+        FormsModule,
+        TranslatePipe,
+        TranslateValuePipe,
+        IconComponent,
+    ],
     templateUrl: './admin.page.html',
     styleUrl: './admin.page.scss',
 })

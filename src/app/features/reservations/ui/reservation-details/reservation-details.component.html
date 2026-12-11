@@ -1,10 +1,8 @@
 @let r = reservation();
 
 <div class="head">
-    <span class="badge" [class.badge--approved]="isApproved()" [class.badge--pending]="!isApproved()">
-        {{ r.status ?? Status.PENDING | tv: 'status' }}
-    </span>
-    <button type="button" class="btn btn--icon btn--ghost" (click)="close.emit()" [attr.aria-label]="'common.close' | t">
+    <app-status-badge [status]="r.status" />
+    <button type="button" appButton size="icon" variant="ghost" (click)="close.emit()" [attr.aria-label]="'common.close' | t">
         <app-icon name="close" [size]="18" />
     </button>
 </div>
@@ -19,7 +17,7 @@
         <dt>{{ 'details.date' | t }}</dt>
         <dd>{{ formatDate(r.date) }}</dd>
         <dt>{{ 'types.label' | t }}</dt>
-        <dd class="with-dot"><span class="type-dot" [class]="'type-dot type-dot--' + (r.type ?? 'Other')"></span>{{ r.type ?? 'Other' | tv: 'types' }}</dd>
+        <dd class="with-dot"><app-type-label [type]="r.type ?? 'Other'" /></dd>
         <dt>{{ 'details.reservator' | t }}</dt>
         <dd>{{ r.user.name || '—' }}</dd>
         <dt>{{ 'details.contact' | t }}</dt>
@@ -42,9 +40,9 @@
         <div class="actions">
             @if (canModerate()) {
                 @if (isApproved()) {
-                    <button type="button" class="btn btn--block" (click)="setStatus(Status.PENDING)">{{ 'details.markPending' | t }}</button>
+                    <button type="button" appButton block (click)="setStatus(Status.PENDING)">{{ 'details.markPending' | t }}</button>
                 } @else {
-                    <button type="button" class="btn btn--primary btn--block" (click)="setStatus(Status.APPROVED)">
+                    <button type="button" appButton variant="primary" block (click)="setStatus(Status.APPROVED)">
                         <app-icon name="check" [size]="18" />
                         {{ 'details.approve' | t }}
                     </button>
@@ -53,21 +51,17 @@
 
             <div class="type-switch">
                 <span class="label">{{ 'details.changeType' | t }}</span>
-                <div class="segmented" role="group" [attr.aria-label]="'details.changeType' | t">
-                    @for (type of types; track type) {
-                        <button type="button" [attr.aria-pressed]="(r.type ?? 'Other') === type" (click)="setType(type)">
-                            <span class="type-dot" [class]="'type-dot type-dot--' + type"></span>{{ type | tv: 'types' }}
-                        </button>
-                    }
-                </div>
+                <app-segmented full [options]="types" [value]="r.type ?? 'Other'" (valueChange)="setType($event)" [label]="'details.changeType' | t">
+                    <ng-template let-type><app-type-label [type]="type" /></ng-template>
+                </app-segmented>
             </div>
 
             <div class="row">
-                <button type="button" class="btn" (click)="startEdit()">
+                <button type="button" appButton (click)="startEdit()">
                     <app-icon name="edit" [size]="16" />
                     {{ 'common.edit' | t }}
                 </button>
-                <button type="button" class="btn btn--danger" (click)="remove()">
+                <button type="button" appButton variant="danger" (click)="remove()">
                     <app-icon name="trash" [size]="16" />
                     {{ 'common.delete' | t }}
                 </button>
@@ -116,8 +110,8 @@
             <p class="notice notice--danger" role="alert"><app-icon name="alert" [size]="16" />{{ editError() }}</p>
         }
         <div class="row">
-            <button type="button" class="btn" (click)="editing.set(false)">{{ 'common.cancel' | t }}</button>
-            <button type="submit" class="btn btn--primary" [disabled]="!!editError()">{{ 'common.save' | t }}</button>
+            <button type="button" appButton (click)="editing.set(false)">{{ 'common.cancel' | t }}</button>
+            <button type="submit" appButton variant="primary" [disabled]="!!editError()">{{ 'common.save' | t }}</button>
         </div>
     </form>
 }

@@ -9,12 +9,13 @@ import { AuthMode } from '../../models/auth.model';
 import { selectAuthLoading } from '../../store/auth.selectors';
 import * as AuthActions from '../../store/auth.actions';
 import { environment } from '../../../../../environments/environment';
+import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
 
 /** Login and registration share one page; the route's `data.mode` picks the form. */
 @Component({
     selector: 'app-auth-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FormsModule, RouterLink, TranslatePipe, IconComponent],
+    imports: [ButtonComponent, FormsModule, RouterLink, TranslatePipe, IconComponent],
     templateUrl: './auth.page.html',
     styleUrl: './auth.page.scss',
 })

@@ -4,15 +4,16 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { IconComponent } from '@shared/ui/atoms/icon/icon.component';
 import { addDays, parseDayString, startOfWeek, todayString } from '@shared/utils/date.utils';
+import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
 
 /** Week navigation: 7 day chips with dots for days that have reservations. */
 @Component({
     selector: 'app-week-strip',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TranslatePipe, IconComponent],
+    imports: [ButtonComponent, TranslatePipe, IconComponent],
     template: `
         <div class="strip">
-            <button type="button" class="btn btn--icon nav" (click)="move(-7)" [attr.aria-label]="'common.prevWeek' | t">
+            <button type="button" appButton size="icon" class="nav" (click)="move(-7)" [attr.aria-label]="'common.prevWeek' | t">
                 <app-icon name="chevronLeft" [size]="18" />
             </button>
             <div class="days" role="group">
@@ -32,7 +33,7 @@ import { addDays, parseDayString, startOfWeek, todayString } from '@shared/utils
                     </button>
                 }
             </div>
-            <button type="button" class="btn btn--icon nav" (click)="move(7)" [attr.aria-label]="'common.nextWeek' | t">
+            <button type="button" appButton size="icon" class="nav" (click)="move(7)" [attr.aria-label]="'common.nextWeek' | t">
                 <app-icon name="chevronRight" [size]="18" />
             </button>
         </div>

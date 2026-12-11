@@ -2,17 +2,18 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
 
 @Component({
     selector: 'app-not-found-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [RouterLink, TranslatePipe],
+    imports: [ButtonComponent, RouterLink, TranslatePipe],
     template: `
         <section class="page not-found">
             <span class="code">404</span>
             <h1>{{ 'notFound.title' | t }}</h1>
             <p class="muted">{{ 'notFound.text' | t }}</p>
-            <a routerLink="/schedule" class="btn btn--primary">{{ 'notFound.back' | t }}</a>
+            <a routerLink="/schedule" appButton variant="primary">{{ 'notFound.back' | t }}</a>
         </section>
     `,
     styles: `

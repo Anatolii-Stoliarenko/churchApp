@@ -9,6 +9,10 @@ import { halfHourSlots, toMinutes } from '@shared/utils/date.utils';
 import { CurrentUserInterface } from '@features/auth/models/auth.model';
 import { PLACES, PlaceType, ReservationModel, ReservationStatus, ReservationType, TYPES } from '../../models/reservations.model';
 import { DAY_END_HOUR, DAY_START_HOUR, ReservationService } from '../../services/reservation.service';
+import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
+import { StatusBadgeComponent } from '@shared/ui/molecules/status-badge/status-badge.component';
+import { TypeLabelComponent } from '@shared/ui/molecules/type-label/type-label.component';
+import { SegmentedComponent } from '@shared/ui/molecules/segmented/segmented.component';
 
 interface EditForm {
     date: string;
@@ -21,7 +25,7 @@ interface EditForm {
 @Component({
     selector: 'app-reservation-details',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FormsModule, TranslatePipe, TranslateValuePipe, IconComponent],
+    imports: [SegmentedComponent, TypeLabelComponent, StatusBadgeComponent, ButtonComponent, FormsModule, TranslatePipe, TranslateValuePipe, IconComponent],
     templateUrl: './reservation-details.component.html',
     styleUrl: './reservation-details.component.scss',
 })

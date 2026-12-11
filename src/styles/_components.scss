@@ -39,6 +39,11 @@
         h1 {
             font-size: 22px;
         }
+
+        // Switches in the header take the whole width on phones.
+        .page-head__actions .segmented button {
+            flex: 1;
+        }
     }
 }
 
@@ -214,6 +219,22 @@ input[type='date'].input {
             box-shadow: inset 0 0 0 1px var(--border-strong);
         }
     }
+}
+
+// Segmented control over the whole width, options of equal size.
+.segmented--full {
+    display: flex;
+
+    button {
+        flex: 1 1 0;
+        justify-content: center;
+    }
+}
+
+.segmented--compact button {
+    min-width: 0;
+    padding: 0 8px;
+    gap: 6px;
 }
 
 // Chips (toggle buttons)

@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 
 import { I18nService } from '@core/i18n/i18n.service';
-import { TranslatePipe, TranslateValuePipe } from '@core/i18n/translate.pipe';
+import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { addDays, isPastDay, parseDayString, startOfWeek, toDayString, todayString } from '@shared/utils/date.utils';
 import { currentUserSelector } from '@features/auth/store/auth.selectors';
 import { loadingReservationsSelector } from '../../store/reservations.selectors';
@@ -14,6 +14,10 @@ import { DayGridComponent, SlotPick } from '../../ui/day-grid/day-grid.component
 import { ReservationDetailsComponent } from '../../ui/reservation-details/reservation-details.component';
 import { MonthCalendarComponent } from '../../ui/month-calendar/month-calendar.component';
 import { IconComponent } from '@shared/ui/atoms/icon/icon.component';
+import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
+import { PageHeaderComponent } from '@shared/ui/molecules/page-header/page-header.component';
+import { TypeLabelComponent } from '@shared/ui/molecules/type-label/type-label.component';
+import { SegmentedComponent } from '@shared/ui/molecules/segmented/segmented.component';
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -22,9 +26,12 @@ const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
     selector: 'app-schedule-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
+        SegmentedComponent,
+        TypeLabelComponent,
+        PageHeaderComponent,
+        ButtonComponent,
         RouterLink,
         TranslatePipe,
-        TranslateValuePipe,
         IconComponent,
         WeekStripComponent,
         DayGridComponent,
@@ -46,6 +53,7 @@ export class SchedulePage {
     readonly id = input<string | undefined>();
     readonly view = input<string | undefined>();
 
+    protected readonly views = ['day', 'month'] as const;
     protected readonly isMonth = computed(() => this.view() !== 'day');
 
     protected readonly types = TYPES;

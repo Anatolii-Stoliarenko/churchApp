@@ -27,6 +27,12 @@ import { errorMessage, isTransient } from '@shared/utils/error.utils';
 import { currentUserSelector } from '@features/auth/store/auth.selectors';
 import { revisionSelector } from '../../store/reservations.selectors';
 import { ReservationService } from '../../services/reservation.service';
+import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
+import { PageHeaderComponent } from '@shared/ui/molecules/page-header/page-header.component';
+import { StatusBadgeComponent } from '@shared/ui/molecules/status-badge/status-badge.component';
+import { TypeLabelComponent } from '@shared/ui/molecules/type-label/type-label.component';
+import { SegmentedComponent } from '@shared/ui/molecules/segmented/segmented.component';
+import { EmptyStateComponent } from '@shared/ui/molecules/empty-state/empty-state.component';
 import {
     DayReservations,
     PLACES,
@@ -48,7 +54,18 @@ const PAGE_SIZE = 50;
 @Component({
     selector: 'app-list-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FormsModule, TranslatePipe, TranslateValuePipe, IconComponent],
+    imports: [
+        EmptyStateComponent,
+        SegmentedComponent,
+        TypeLabelComponent,
+        StatusBadgeComponent,
+        PageHeaderComponent,
+        ButtonComponent,
+        FormsModule,
+        TranslatePipe,
+        TranslateValuePipe,
+        IconComponent,
+    ],
     templateUrl: './list.page.html',
     styleUrl: './list.page.scss',
 })

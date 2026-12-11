@@ -8,11 +8,13 @@ import { StorageService } from '../../services/storage.service';
 import { STORAGE_KEYS } from '../../config/storage-keys';
 import { environment } from '../../../../environments/environment';
 import { VERSION } from '../../../../environments/version';
+import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
+import { SegmentedComponent } from '@shared/ui/molecules/segmented/segmented.component';
 
 @Component({
     selector: 'app-settings-menu',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TranslatePipe, IconComponent],
+    imports: [SegmentedComponent, ButtonComponent, TranslatePipe, IconComponent],
     host: {
         '(document:click)': 'onDocumentClick($event)',
         '(document:keydown.escape)': 'open.set(false)',
@@ -31,6 +33,8 @@ export class SettingsMenuComponent {
     protected readonly languages = LANGUAGES;
     protected readonly version = VERSION.version;
     protected readonly mock = environment.useMocks;
+    protected readonly modeId = (mode: { id: ThemeMode }) => mode.id;
+    protected readonly languageCode = (language: { code: Language }) => language.code;
     protected readonly modes: { id: ThemeMode; icon: IconName; label: string }[] = [
         { id: 'light', icon: 'sun', label: 'settings.themeLight' },
         { id: 'dark', icon: 'moon', label: 'settings.themeDark' },

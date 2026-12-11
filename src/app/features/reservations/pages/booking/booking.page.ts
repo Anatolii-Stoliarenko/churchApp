@@ -10,6 +10,11 @@ import { endSlotsAfter, halfHourSlots, isPastDay, toMinutes, todayString } from 
 import { currentUserSelector } from '@features/auth/store/auth.selectors';
 import { BookingConflict, BookingRequest, PLACES, PlaceType, ReservationType, TYPES } from '../../models/reservations.model';
 import { DAY_END_HOUR, DAY_START_HOUR, MAX_REPEAT_WEEKS, ReservationService } from '../../services/reservation.service';
+import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
+import { PageHeaderComponent } from '@shared/ui/molecules/page-header/page-header.component';
+import { BadgeComponent } from '@shared/ui/atoms/badge/badge.component';
+import { TypeLabelComponent } from '@shared/ui/molecules/type-label/type-label.component';
+import { SegmentedComponent } from '@shared/ui/molecules/segmented/segmented.component';
 
 type Step = 1 | 2 | 3;
 
@@ -17,7 +22,17 @@ type Step = 1 | 2 | 3;
 @Component({
     selector: 'app-booking-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FormsModule, TranslatePipe, TranslateValuePipe, IconComponent],
+    imports: [
+        SegmentedComponent,
+        TypeLabelComponent,
+        BadgeComponent,
+        PageHeaderComponent,
+        ButtonComponent,
+        FormsModule,
+        TranslatePipe,
+        TranslateValuePipe,
+        IconComponent,
+    ],
     templateUrl: './booking.page.html',
     styleUrl: './booking.page.scss',
 })

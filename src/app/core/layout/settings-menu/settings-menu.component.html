@@ -1,6 +1,8 @@
 <button
     type="button"
-    class="btn btn--icon trigger"
+    appButton
+    size="icon"
+    class="trigger"
     [attr.aria-label]="'settings.open' | t"
     [attr.aria-expanded]="open()"
     aria-controls="settings-panel"
@@ -15,14 +17,17 @@
 
         <div class="group">
             <span class="group__label">{{ 'settings.theme' | t }}</span>
-            <div class="segmented segmented--full" role="group" [attr.aria-label]="'settings.theme' | t">
-                @for (mode of modes; track mode.id) {
-                    <button type="button" [attr.aria-pressed]="theme.mode() === mode.id" (click)="setMode(mode.id)">
-                        <app-icon [name]="mode.icon" [size]="16" />
-                        {{ mode.label | t }}
-                    </button>
-                }
-            </div>
+            <app-segmented
+                full
+                compact
+                [options]="modes"
+                [optionValue]="modeId"
+                [value]="theme.mode()"
+                (valueChange)="setMode($event.id)"
+                [label]="'settings.theme' | t"
+            >
+                <ng-template let-mode><app-icon [name]="mode.icon" [size]="16" />{{ mode.label | t }}</ng-template>
+            </app-segmented>
         </div>
 
         <div class="group">
@@ -49,19 +54,23 @@
 
         <div class="group">
             <span class="group__label">{{ 'settings.language' | t }}</span>
-            <div class="segmented segmented--full" role="group" [attr.aria-label]="'settings.language' | t">
-                @for (language of languages; track language.code) {
-                    <button type="button" [attr.aria-pressed]="i18n.lang() === language.code" (click)="setLanguage(language.code)">
-                        {{ language.label }}
-                    </button>
-                }
-            </div>
+            <app-segmented
+                full
+                compact
+                [options]="languages"
+                [optionValue]="languageCode"
+                [value]="i18n.lang()"
+                (valueChange)="setLanguage($event.code)"
+                [label]="'settings.language' | t"
+            >
+                <ng-template let-language>{{ language.label }}</ng-template>
+            </app-segmented>
         </div>
 
         <footer class="panel__footer">
             <span>{{ 'settings.version' | t: { version } }}</span>
             @if (mock) {
-                <button type="button" class="btn btn--sm btn--ghost" (click)="resetMockData()">
+                <button type="button" appButton size="sm" variant="ghost" (click)="resetMockData()">
                     <app-icon name="database" [size]="16" />
                     {{ 'settings.mockMode' | t }} · reset
                 </button>

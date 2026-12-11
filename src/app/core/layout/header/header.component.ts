@@ -9,11 +9,13 @@ import { TranslatePipe, TranslateValuePipe } from '../../i18n/translate.pipe';
 import { IconComponent } from '@shared/ui/atoms/icon/icon.component';
 import { SettingsMenuComponent } from '../settings-menu/settings-menu.component';
 import { initials } from '@shared/utils/text.utils';
+import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
+import { AvatarComponent } from '@shared/ui/atoms/avatar/avatar.component';
 
 @Component({
     selector: 'app-header',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [RouterLink, RouterLinkActive, TranslatePipe, TranslateValuePipe, IconComponent, SettingsMenuComponent],
+    imports: [AvatarComponent, ButtonComponent, RouterLink, RouterLinkActive, TranslatePipe, TranslateValuePipe, IconComponent, SettingsMenuComponent],
     templateUrl: './header.component.html',
     styleUrl: './header.component.scss',
 })

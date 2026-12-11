@@ -24,7 +24,7 @@ Angular 22 (standalone, signals, zoneless), NgRx 22, RxJS, TypeScript 6, SCSS wi
 
 ## Running
 
-Node.js 22+ is required.
+Node.js 24 is required.
 
 ```bash
 npm install
@@ -52,20 +52,39 @@ All test accounts use the password `test1234`.
 
 ```plaintext
 src/app/
-├── auth/            login & register page, admin page, guards, auth store
-├── core/
-│   ├── i18n/        translations (pl, en), translate pipes, title strategy
-│   ├── layout/      header, bottom navigation, settings menu, toasts
-│   ├── mocks/       test database and mock backend interceptor
-│   ├── theme/       theme & accent service
-│   ├── ui/          icons, confirm dialog
-│   └── utils/       date, text and error helpers
-├── reservations/
-│   ├── components/  day grid, week strip, reservation details
-│   ├── pages/       schedule, booking, list
-│   ├── services/    API calls, conflict checks, permissions
-│   └── store/       reservations store
-└── shared/store/    root reducers and effects
+├── core/                 app-wide singletons
+│   ├── api/              HTTP client, API types generated from the contract
+│   ├── config/           storage keys
+│   ├── i18n/             translations (pl, en), translate pipes, title strategy
+│   ├── layout/           app shell: header with navigation, settings menu, toasts
+│   ├── mocks/            test database and mock backend interceptor
+│   ├── services/         storage, logger, toasts
+│   ├── store/            root reducers and effects
+│   └── theme/            theme & accent service
+├── shared/               reusable, no knowledge of features
+│   ├── ui/
+│   │   ├── atoms/        button, badge, avatar, icon, type dot
+│   │   ├── molecules/    page header, segmented switch, status badge, type label, empty state
+│   │   └── organisms/    confirm dialog
+│   └── utils/            date, text and error helpers
+├── features/
+│   ├── auth/             login & register, users admin page, guards, session store
+│   └── reservations/
+│       ├── pages/        schedule, booking, list
+│       ├── ui/           day grid, month calendar, week strip, reservation details
+│       ├── services/     API calls, conflict checks, permissions
+│       ├── store/        reservations store
+│       └── models/
+└── pages/                not found
 ```
+
+Rules:
+
+- UI follows atomic design: atoms → molecules → organisms → pages. A component only uses levels below it.
+  Atoms and molecules reuse the classes from `src/styles/_components.scss`, so the look is defined in one place.
+- `shared` never imports from `features`. Features use `core`, `shared` and the models, store and services of another feature (e.g. the session from `auth`), never its pages or UI. `core` wires features together only in the app shell, the root store and the mocks.
+- Imports across areas use the aliases `@core/*`, `@shared/*` and `@features/*`; inside one area they stay relative.
+- API types come from the backend contract (`reservation-api/openapi.yaml`). After a change there run `npm run api:types`
+  (default source: the sibling `reservation-api` folder; a path or URL can be passed after `--`) and commit the generated file.
 
 Work in progress and backend requirements: [docs/PROGRESS.md](docs/PROGRESS.md).

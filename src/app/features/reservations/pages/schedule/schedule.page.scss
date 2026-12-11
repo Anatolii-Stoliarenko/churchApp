@@ -15,14 +15,6 @@
     gap: 14px;
 }
 
-.title {
-    font-size: 26px;
-
-    &::first-letter {
-        text-transform: uppercase;
-    }
-}
-
 .month-nav {
     display: flex;
     gap: 6px;
@@ -124,20 +116,12 @@
         }
     }
 
-    .title {
-        font-size: 22px;
-    }
-
     app-week-strip {
         width: 100%;
     }
 
     .page-head__actions .segmented {
         align-self: stretch;
-
-        button {
-            flex: 1;
-        }
     }
 
     .month-nav {

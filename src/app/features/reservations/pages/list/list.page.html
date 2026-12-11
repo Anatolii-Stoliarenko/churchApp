@@ -1,9 +1,8 @@
 <section class="page list">
-    <header class="page-head">
-        <div>
-            <h1>{{ 'list.title' | t }}</h1>
-            <p class="page-head__sub">@if (loading() && !items().length) { {{ 'common.loading' | t }} } @else { {{ 'list.count' | t: { count: total() } }} }</p>
-        </div>
+    <app-page-header [title]="'list.title' | t">
+        <p subtitle class="page-head__sub">
+            @if (loading() && !items().length) { {{ 'common.loading' | t }} } @else { {{ 'list.count' | t: { count: total() } }} }
+        </p>
         <div class="page-head__actions">
             <label class="search">
                 <app-icon name="search" [size]="18" />
@@ -16,20 +15,18 @@
                     (ngModelChange)="search.set($event)"
                 />
             </label>
-            <button type="button" class="btn filters-toggle" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
+            <button type="button" appButton class="filters-toggle" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
                 <app-icon name="filter" [size]="16" />
                 {{ 'list.filters' | t }} @if (activeFilters()) {
                 <span class="count">{{ activeFilters() }}</span>
                 }
             </button>
         </div>
-    </header>
+    </app-page-header>
 
-    <div class="segmented ranges" role="group" [attr.aria-label]="'list.range' | t">
-        @for (r of ranges; track r) {
-        <button type="button" [attr.aria-pressed]="range() === r" (click)="range.set(r)">{{ 'list.ranges.' + r | t }}</button>
-        }
-    </div>
+    <app-segmented class="ranges" [options]="ranges" [value]="range()" (valueChange)="range.set($event)" [label]="'list.range' | t">
+        <ng-template let-r>{{ 'list.ranges.' + r | t }}</ng-template>
+    </app-segmented>
 
     <div class="layout">
         <aside class="filters card" [class.is-open]="filtersOpen()">
@@ -47,7 +44,7 @@
                 @for (type of types; track type) {
                 <label class="check">
                     <input type="checkbox" [checked]="typeFilter().includes(type)" (change)="toggle(typeFilter, type)" />
-                    <span class="type-dot" [class]="'type-dot type-dot--' + type"></span>{{ type | tv: 'types' }}
+                    <app-type-label [type]="type" />
                 </label>
                 }
             </fieldset>
@@ -66,7 +63,7 @@
                 {{ 'list.mine' | t }}
             </label>
             } @if (activeFilters() || search()) {
-            <button type="button" class="btn btn--sm btn--ghost" (click)="clearFilters()">{{ 'list.clear' | t }}</button>
+            <button type="button" appButton size="sm" variant="ghost" (click)="clearFilters()">{{ 'list.clear' | t }}</button>
             }
         </aside>
 
@@ -87,9 +84,7 @@
                                 <span class="row__title">{{ r.comments || (r.type ?? 'Other' | tv: 'types') }}</span>
                                 <span class="row__meta">{{ r.place | tv: 'places' }} · {{ r.user.name }}</span>
                             </span>
-                            <span class="badge" [class.badge--approved]="r.status === 'Approved'" [class.badge--pending]="r.status !== 'Approved'">
-                                {{ r.status ?? 'Pending' | tv: 'status' }}
-                            </span>
+                            <app-status-badge [status]="r.status" />
                             <app-icon class="row__chevron" name="chevronRight" [size]="18" />
                         </button>
                     </li>
@@ -97,22 +92,21 @@
                 </ul>
             </section>
             } @empty {
-            <div class="empty-state card">
+            <app-empty-state class="card" [icon]="loading() ? null : 'calendar'">
                 @if (loading()) {
                 <p>{{ 'common.loading' | t }}</p>
                 } @else {
-                <app-icon name="calendar" [size]="32" />
                 <p>{{ 'list.empty' | t }}</p>
                 @if (activeFilters() || search()) {
-                <button type="button" class="btn btn--sm" (click)="clearFilters()">{{ 'list.clear' | t }}</button>
+                <button type="button" appButton size="sm" (click)="clearFilters()">{{ 'list.clear' | t }}</button>
                 } }
-            </div>
+            </app-empty-state>
             } @if (items().length) {
             <div #sentinel class="more">
                 @if (loading()) {
                 <span class="muted">{{ 'common.loading' | t }}</span>
                 } @else if (hasMore()) {
-                <button type="button" class="btn btn--sm" (click)="loadMore()">{{ 'list.more' | t: { shown: items().length, total: total() } }}</button>
+                <button type="button" appButton size="sm" (click)="loadMore()">{{ 'list.more' | t: { shown: items().length, total: total() } }}</button>
                 }
             </div>
             }

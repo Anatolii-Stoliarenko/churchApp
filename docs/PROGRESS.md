@@ -77,6 +77,9 @@ Kolejność: merge back → wdrożenie API → `GET /health` i `GET /reservation
 7. ✅ Ładowanie po miesiącach: grafik pobiera tylko oglądany miesiąc (tydzień – 1 lub 2 miesiące), lista „Nadchodzące/7/30 dni” od bieżącego miesiąca, „Minione/Wszystkie” i panel „Użytkownicy” całość. Pobrane miesiące nie są pobierane drugi raz; po zmianie odświeżany jest tylko pobrany zakres. API: indeks na `date`.
 8. ✅ Rok w nagłówkach dni na liście.
 9. ✅ Lista stronicowana na serwerze: po 50 rekordów, kolejne dociągane przy przewijaniu (lub przyciskiem „Pokaż więcej”). Filtry, szukanie (bez względu na polskie znaki) i sortowanie robi API: `GET /reservations?limit=&offset=&order=&place=&type=&status=&mine=&q=` zwraca też `total` i `hasMore`.
+10. ✅ Kontrakt OpenAPI w API (`openapi.yaml`, `/docs`, `/openapi.json`); testy API sprawdzają każdą odpowiedź z kontraktem. Typy frontu generowane z kontraktu (`npm run api:types`).
+11. ✅ Struktura frontu: `core` / `shared` / `features` / `pages` z aliasami importów; UI w Atomic Design (`shared/ui/atoms|molecules|organisms`).
+12. ⏭ Przejście z klasycznego NgRx na Signal Store (`@ngrx/signals`) – osobny krok.
 
 ## 4. Zadania do backendu
 

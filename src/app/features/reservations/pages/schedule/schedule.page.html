@@ -1,28 +1,23 @@
 <section class="page schedule" [class.has-details]="!!selected()">
     <div class="main">
-        <header class="page-head">
-            <div>
-                <h1 class="title">{{ title() }}</h1>
-                <p class="page-head__sub">
-                    @if (loading() && !summary().total) { {{ 'common.loading' | t }} } @else { {{ 'schedule.summary' | t: { count: summary().total } }} @if
-                    (summary().pending) { · <span class="pending">{{ 'schedule.pendingCount' | t: { count: summary().pending } }}</span>
-                    } }
-                </p>
-            </div>
+        <app-page-header [title]="title()">
+            <p subtitle class="page-head__sub">
+                @if (loading() && !summary().total) { {{ 'common.loading' | t }} } @else { {{ 'schedule.summary' | t: { count: summary().total } }} @if
+                (summary().pending) { · <span class="pending">{{ 'schedule.pendingCount' | t: { count: summary().pending } }}</span> } }
+            </p>
             <div class="page-head__actions">
                 @if (!isToday()) {
-                <button type="button" class="btn btn--sm" (click)="goToday()">{{ 'common.today' | t }}</button>
+                <button type="button" appButton size="sm" (click)="goToday()">{{ 'common.today' | t }}</button>
                 }
-                <div class="segmented" role="group" [attr.aria-label]="'schedule.view' | t">
-                    <button type="button" [attr.aria-pressed]="!isMonth()" (click)="setView('day')">{{ 'schedule.dayView' | t }}</button>
-                    <button type="button" [attr.aria-pressed]="isMonth()" (click)="setView('month')">{{ 'schedule.monthView' | t }}</button>
-                </div>
+                <app-segmented [options]="views" [value]="isMonth() ? 'month' : 'day'" (valueChange)="setView($event)" [label]="'schedule.view' | t">
+                    <ng-template let-view>{{ (view === 'day' ? 'schedule.dayView' : 'schedule.monthView') | t }}</ng-template>
+                </app-segmented>
                 @if (isMonth()) {
                 <div class="month-nav">
-                    <button type="button" class="btn btn--icon" (click)="moveMonth(-1)" [attr.aria-label]="'common.prevMonth' | t">
+                    <button type="button" appButton size="icon" (click)="moveMonth(-1)" [attr.aria-label]="'common.prevMonth' | t">
                         <app-icon name="chevronLeft" [size]="18" />
                     </button>
-                    <button type="button" class="btn btn--icon" (click)="moveMonth(1)" [attr.aria-label]="'common.nextMonth' | t">
+                    <button type="button" appButton size="icon" (click)="moveMonth(1)" [attr.aria-label]="'common.nextMonth' | t">
                         <app-icon name="chevronRight" [size]="18" />
                     </button>
                 </div>
@@ -30,11 +25,11 @@
                 <app-week-strip [selected]="selectedDay()" [busyDays]="busyDays()" (selectDay)="selectDay($event)" />
                 }
             </div>
-        </header>
+        </app-page-header>
 
         <div class="legend" aria-hidden="true">
             @for (type of types; track type) {
-            <span><span class="type-dot" [class]="'type-dot type-dot--' + type"></span>{{ type | tv: 'types' }}</span>
+            <span><app-type-label [type]="type" /></span>
             }
             <span><span class="pending-swatch"></span>{{ 'status.Pending' | t }}</span>
             @if (isMonth()) {

@@ -98,7 +98,7 @@
                 }
             </label>
 
-            <button type="submit" class="btn btn--primary btn--block" [disabled]="loading()">
+            <button type="submit" appButton variant="primary" block [disabled]="loading()">
                 {{ loading() ? ('common.loading' | t) : ((isRegister() ? 'auth.submitRegister' : 'auth.submitLogin') | t) }}
             </button>
 

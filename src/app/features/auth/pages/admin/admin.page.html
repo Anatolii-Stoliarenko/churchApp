@@ -1,9 +1,5 @@
 <section class="page admin">
-    <header class="page-head">
-        <div>
-            <h1>{{ 'admin.title' | t }}</h1>
-            <p class="page-head__sub">{{ (accounts.supported() ? 'admin.subManaged' : 'admin.sub') | t }}</p>
-        </div>
+    <app-page-header [title]="'admin.title' | t" [subtitle]="(accounts.supported() ? 'admin.subManaged' : 'admin.sub') | t">
         <div class="page-head__actions">
             <label class="search">
                 <app-icon name="search" [size]="18" />
@@ -17,7 +13,7 @@
                 />
             </label>
         </div>
-    </header>
+    </app-page-header>
 
     <div class="layout" [class.has-selection]="!!selected()">
         <ul class="users card">
@@ -30,15 +26,15 @@
                     [attr.aria-pressed]="user.id === selectedId()"
                     (click)="selectedId.set(user.id)"
                 >
-                    <span class="avatar">{{ user.initials }}</span>
+                    <app-avatar [initials]="user.initials" />
                     <span class="user__main">
                         <span class="user__name">{{ user.name }}</span>
                         <span class="user__meta">{{ user.email }}</span>
                     </span>
                     @if (user.blockedUntil) {
-                    <span class="badge badge--danger">{{ 'admin.blockedBadge' | t }}</span>
+                    <app-badge tone="danger">{{ 'admin.blockedBadge' | t }}</app-badge>
                     } @else {
-                    <span class="badge badge--neutral">{{ user.role | tv: 'roles' }}</span>
+                    <app-badge tone="neutral">{{ user.role | tv: 'roles' }}</app-badge>
                     }
                     <span class="user__count muted">{{ 'admin.reservations' | t: { count: user.total } }}</span>
                 </button>
@@ -50,16 +46,16 @@
 
         <aside class="card detail">
             @if (selected(); as user) {
-            <button type="button" class="btn btn--sm btn--ghost back" (click)="selectedId.set(null)">
+            <button type="button" appButton size="sm" variant="ghost" class="back" (click)="selectedId.set(null)">
                 <app-icon name="chevronLeft" [size]="16" />{{ 'common.back' | t }}
             </button>
             <div class="detail__head">
-                <span class="avatar avatar--lg">{{ user.initials }}</span>
+                <app-avatar size="lg" [initials]="user.initials" />
                 <div>
                     <h2>{{ user.name }}</h2>
                     <a [href]="'mailto:' + user.email">{{ user.email }}</a>
                     @if (user.blockedUntil) {
-                    <span class="badge badge--danger">{{ 'admin.blockedBadge' | t }}</span>
+                    <app-badge tone="danger">{{ 'admin.blockedBadge' | t }}</app-badge>
                     }
                 </div>
             </div>
@@ -88,7 +84,7 @@
                 @for (r of user.upcoming.slice(0, 6); track r.id) {
                 <li>
                     <button type="button" (click)="openReservation(r)">
-                        <span class="type-dot" [class]="'type-dot type-dot--' + (r.type ?? 'Other')"></span>
+                        <app-type-dot [type]="r.type" />
                         <span class="upcoming__date">{{ formatDate(r.date) }} · {{ r.startHour }}–{{ r.endHour }}</span>
                         <span class="muted">{{ r.place | tv: 'places' }}</span>
                     </button>
@@ -101,24 +97,27 @@
             @if (user.managed) {
             <div class="manage">
                 <h3>{{ 'admin.role' | t }}</h3>
-                <div class="segmented segmented--full" role="group" [attr.aria-label]="'admin.role' | t">
-                    @for (role of roles; track role) {
-                    <button type="button" [attr.aria-pressed]="user.role === role" [disabled]="busy() || isSelf()" (click)="setRole(user, role)">
-                        {{ role | tv: 'roles' }}
-                    </button>
-                    }
-                </div>
+                <app-segmented
+                    full
+                    [options]="roles"
+                    [value]="user.role"
+                    [disabled]="busy() || isSelf()"
+                    (valueChange)="setRole(user, $event)"
+                    [label]="'admin.role' | t"
+                >
+                    <ng-template let-role>{{ role | tv: 'roles' }}</ng-template>
+                </app-segmented>
 
                 <h3>{{ 'admin.access' | t }}</h3>
                 @if (user.blockedUntil) {
                 <p class="notice notice--danger"><app-icon name="ban" [size]="16" />{{ 'admin.blockedUntil' | t: { date: formatStamp(user.blockedUntil) } }}</p>
-                <button type="button" class="btn" [disabled]="busy()" (click)="unblock(user)">
+                <button type="button" appButton [disabled]="busy()" (click)="unblock(user)">
                     <app-icon name="check" [size]="16" />{{ 'admin.unblock' | t }}
                 </button>
                 } @else {
                 <div class="row">
                     @for (days of [7, 30]; track days) {
-                    <button type="button" class="btn" [disabled]="busy() || isSelf()" (click)="block(user, days)">
+                    <button type="button" appButton [disabled]="busy() || isSelf()" (click)="block(user, days)">
                         <app-icon name="ban" [size]="16" />{{ 'admin.banFor' | t: { days } }}
                     </button>
                     }
@@ -127,7 +126,7 @@
                 <p class="muted small">{{ 'admin.selfHint' | t }}</p>
                 }
 
-                <button type="button" class="btn" disabled [attr.title]="'admin.resetHint' | t">
+                <button type="button" appButton disabled [attr.title]="'admin.resetHint' | t">
                     <app-icon name="key" [size]="16" />{{ 'admin.resetPassword' | t }}
                 </button>
                 <p class="muted small">{{ 'admin.resetHint' | t }}</p>
@@ -135,10 +134,7 @@
             } @else {
             <p class="notice notice--info"><app-icon name="info" [size]="16" />{{ 'common.backendMissing' | t }}</p>
             } } @else {
-            <div class="empty-state">
-                <app-icon name="users" [size]="32" />
-                <p>{{ 'admin.pick' | t }}</p>
-            </div>
+            <app-empty-state icon="users"><p>{{ 'admin.pick' | t }}</p></app-empty-state>
             }
         </aside>
     </div>

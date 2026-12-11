@@ -4,6 +4,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { TranslatePipe, TranslateValuePipe } from '@core/i18n/translate.pipe';
 import { addDays, parseDayString, startOfWeek, todayString, toMinutes } from '@shared/utils/date.utils';
 import { ReservationModel, ReservationStatus } from '../../models/reservations.model';
+import { TypeDotComponent } from '@shared/ui/atoms/type-dot/type-dot.component';
 
 /** Reservations shown in a day cell before "+N more". */
 const VISIBLE_PER_DAY = 3;
@@ -22,7 +23,7 @@ interface MonthCell {
 @Component({
     selector: 'app-month-calendar',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TranslatePipe, TranslateValuePipe],
+    imports: [TypeDotComponent, TranslatePipe, TranslateValuePipe],
     template: `
         <div class="month card">
             <div class="weekdays" aria-hidden="true">
@@ -46,11 +47,7 @@ interface MonthCell {
                                     @if (cell.reservations.length) {
                                         <span class="dots" aria-hidden="true">
                                             @for (r of cell.reservations.slice(0, 4); track r.id) {
-                                                <span
-                                                    class="type-dot"
-                                                    [class]="'type-dot type-dot--' + (r.type ?? 'Other')"
-                                                    [class.is-pending]="isPending(r)"
-                                                ></span>
+                                                <app-type-dot [type]="r.type" [class.is-pending]="isPending(r)" />
                                             }
                                         </span>
                                         <span class="sr-only">{{ 'schedule.summary' | t: { count: cell.reservations.length } }}</span>
