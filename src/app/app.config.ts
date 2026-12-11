@@ -1,4 +1,4 @@
-import {
+﻿import {
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
@@ -14,7 +14,6 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { provideStore } from '@ngrx/store';
 import { provideEffects } from '@ngrx/effects';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
-import { provideRouterStore } from '@ngrx/router-store';
 
 import { routes } from './app.routes';
 import { effects, reducers } from './shared/store';
@@ -29,6 +28,5 @@ export const appConfig: ApplicationConfig = {
     provideStore(reducers, { metaReducers }),
     provideEffects(effects),
     provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),
-    // provideRouterStore(),
   ],
 };
