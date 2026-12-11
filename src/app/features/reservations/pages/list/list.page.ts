@@ -27,9 +27,9 @@ import { errorMessage, isTransient } from '@shared/utils/error.utils';
 import { currentUserSelector } from '@features/auth/store/auth.selectors';
 import { revisionSelector } from '../../store/reservations.selectors';
 import { ReservationService } from '../../services/reservation.service';
+import { ReservationRowComponent } from '../../ui/reservation-row/reservation-row.component';
 import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
 import { PageHeaderComponent } from '@shared/ui/molecules/page-header/page-header.component';
-import { StatusBadgeComponent } from '@shared/ui/molecules/status-badge/status-badge.component';
 import { TypeLabelComponent } from '@shared/ui/molecules/type-label/type-label.component';
 import { SegmentedComponent } from '@shared/ui/molecules/segmented/segmented.component';
 import { EmptyStateComponent } from '@shared/ui/molecules/empty-state/empty-state.component';
@@ -58,7 +58,7 @@ const PAGE_SIZE = 50;
         EmptyStateComponent,
         SegmentedComponent,
         TypeLabelComponent,
-        StatusBadgeComponent,
+        ReservationRowComponent,
         PageHeaderComponent,
         ButtonComponent,
         FormsModule,

@@ -77,16 +77,7 @@
                 <ul class="rows">
                     @for (r of group.reservations; track r.id) {
                     <li>
-                        <button type="button" class="row" (click)="open(r.id, r.date)">
-                            <span class="row__time">{{ r.startHour }}<span class="muted">{{ r.endHour }}</span></span>
-                            <span class="row__bar" [class]="'row__bar row__bar--' + (r.type ?? 'Other')"></span>
-                            <span class="row__main">
-                                <span class="row__title">{{ r.comments || (r.type ?? 'Other' | tv: 'types') }}</span>
-                                <span class="row__meta">{{ r.place | tv: 'places' }} · {{ r.user.name }}</span>
-                            </span>
-                            <app-status-badge [status]="r.status" />
-                            <app-icon class="row__chevron" name="chevronRight" [size]="18" />
-                        </button>
+                        <button type="button" appReservationRow [reservation]="r" (click)="open(r.id, r.date)"></button>
                     </li>
                     }
                 </ul>

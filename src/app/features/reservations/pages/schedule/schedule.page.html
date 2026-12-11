@@ -8,11 +8,11 @@
             <div class="page-head__actions">
                 @if (!isToday()) {
                 <button type="button" appButton size="sm" (click)="goToday()">{{ 'common.today' | t }}</button>
-                }
+                } @if (!phone()) {
                 <app-segmented [options]="views" [value]="isMonth() ? 'month' : 'day'" (valueChange)="setView($event)" [label]="'schedule.view' | t">
                     <ng-template let-view>{{ (view === 'day' ? 'schedule.dayView' : 'schedule.monthView') | t }}</ng-template>
                 </app-segmented>
-                @if (isMonth()) {
+                } @if (isMonth()) {
                 <div class="month-nav">
                     <button type="button" appButton size="icon" (click)="moveMonth(-1)" [attr.aria-label]="'common.prevMonth' | t">
                         <app-icon name="chevronLeft" [size]="18" />
@@ -42,13 +42,25 @@
         @if (isMonth()) {
         <app-month-calendar
             [month]="selectedDay()"
-            [selectedDay]="day() ? selectedDay() : null"
+            [selectedDay]="phone() || day() ? selectedDay() : null"
             [selectedId]="selected()?.id ?? null"
             [reservations]="monthReservations()"
             (pickDay)="openDay($event)"
             (pick)="open($event)"
         />
-        } @else {
+        @if (phone()) {
+        <app-day-agenda
+            [day]="selectedDay()"
+            [reservations]="dayReservations()"
+            [selectedId]="selected()?.id ?? null"
+            [loading]="loading()"
+            (pick)="open($event)"
+        >
+            @if (!isPast() && user()) {
+            <a [routerLink]="['/book']" [queryParams]="{ date: selectedDay() }">{{ 'nav.book' | t }}</a>
+            }
+        </app-day-agenda>
+        } } @else {
         <app-day-grid
             [day]="selectedDay()"
             [reservations]="dayReservations()"

@@ -79,7 +79,9 @@ Kolejność: merge back → wdrożenie API → `GET /health` i `GET /reservation
 9. ✅ Lista stronicowana na serwerze: po 50 rekordów, kolejne dociągane przy przewijaniu (lub przyciskiem „Pokaż więcej”). Filtry, szukanie (bez względu na polskie znaki) i sortowanie robi API: `GET /reservations?limit=&offset=&order=&place=&type=&status=&mine=&q=` zwraca też `total` i `hasMore`.
 10. ✅ Kontrakt OpenAPI w API (`openapi.yaml`, `/docs`, `/openapi.json`); testy API sprawdzają każdą odpowiedź z kontraktem. Typy frontu generowane z kontraktu (`npm run api:types`).
 11. ✅ Struktura frontu: `core` / `shared` / `features` / `pages` z aliasami importów; UI w Atomic Design (`shared/ui/atoms|molecules|organisms`).
-12. ⏭ Przejście z klasycznego NgRx na Signal Store (`@ngrx/signals`) – osobny krok.
+12. ✅ PWA: instalacja, start bez sieci, ostatnie rezerwacje offline, pasek „brak połączenia”, aktualizacja przy następnym przejściu.
+13. ✅ Telefon: grafik zawsze w widoku miesiąca, dotknięty dzień pokazuje listę rezerwacji pod kalendarzem; widok dnia z godzinami na tablecie i desktopie.
+14. ⏭ Przejście z klasycznego NgRx na Signal Store (`@ngrx/signals`) – osobny krok.
 
 ## 4. Zadania do backendu
 

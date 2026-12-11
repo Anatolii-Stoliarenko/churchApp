@@ -13,6 +13,8 @@ import { WeekStripComponent } from '../../ui/week-strip/week-strip.component';
 import { DayGridComponent, SlotPick } from '../../ui/day-grid/day-grid.component';
 import { ReservationDetailsComponent } from '../../ui/reservation-details/reservation-details.component';
 import { MonthCalendarComponent } from '../../ui/month-calendar/month-calendar.component';
+import { DayAgendaComponent } from '../../ui/day-agenda/day-agenda.component';
+import { mediaQuery, PHONE_QUERY } from '@shared/utils/media-query';
 import { IconComponent } from '@shared/ui/atoms/icon/icon.component';
 import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
 import { PageHeaderComponent } from '@shared/ui/molecules/page-header/page-header.component';
@@ -21,7 +23,9 @@ import { SegmentedComponent } from '@shared/ui/molecules/segmented/segmented.com
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Day or month schedule. State lives in the URL (?view=&day=&id=) so it survives reloads and can be shared. */
+/**
+ * Month or day schedule. On phones the hour grid does not fit, so there is only the month:
+ * a tapped day lists its reservations under the calendar. State lives in the URL (?view=&day=&id=) so it survives reloads and can be shared. */
 @Component({
     selector: 'app-schedule-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,6 +40,7 @@ const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
         WeekStripComponent,
         DayGridComponent,
         MonthCalendarComponent,
+        DayAgendaComponent,
         ReservationDetailsComponent,
     ],
     templateUrl: './schedule.page.html',
@@ -54,7 +59,8 @@ export class SchedulePage {
     readonly view = input<string | undefined>();
 
     protected readonly views = ['day', 'month'] as const;
-    protected readonly isMonth = computed(() => this.view() !== 'day');
+    protected readonly phone = mediaQuery(PHONE_QUERY);
+    protected readonly isMonth = computed(() => this.phone() || this.view() !== 'day');
 
     protected readonly types = TYPES;
     protected readonly user = this._store.selectSignal(currentUserSelector);
@@ -99,8 +105,12 @@ export class SchedulePage {
         this._navigate({ view: view === 'day' ? 'day' : null, id: null });
     }
 
-    /** Month view (the default): a tapped day opens in the day view. */
+    /** Month view (the default): a tapped day opens in the day view; on phones it is listed under the calendar. */
     openDay(day: string): void {
+        if (this.phone()) {
+            this.selectDay(day);
+            return;
+        }
         this._navigate({ view: 'day', day: day === todayString() ? null : day, id: null });
     }
 
@@ -108,7 +118,9 @@ export class SchedulePage {
         const date = parseDayString(this.selectedDay());
         date.setDate(1);
         date.setMonth(date.getMonth() + step);
-        this.selectDay(toDayString(date));
+        const first = toDayString(date);
+        // Back in the current month the day list shows today, not the 1st.
+        this.selectDay(first.slice(0, 7) === todayString().slice(0, 7) ? todayString() : first);
     }
 
     goToday(): void {

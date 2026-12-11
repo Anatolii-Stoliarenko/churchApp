@@ -58,6 +58,7 @@ src/app/
 │   ├── i18n/             translations (pl, en), translate pipes, title strategy
 │   ├── layout/           app shell: header with navigation, settings menu, toasts
 │   ├── mocks/            test database and mock backend interceptor
+│   ├── pwa/              install prompt, offline state, app updates
 │   ├── services/         storage, logger, toasts
 │   ├── store/            root reducers and effects
 │   └── theme/            theme & accent service
@@ -71,7 +72,7 @@ src/app/
 │   ├── auth/             login & register, users admin page, guards, session store
 │   └── reservations/
 │       ├── pages/        schedule, booking, list
-│       ├── ui/           day grid, month calendar, week strip, reservation details
+│       ├── ui/           day grid, month calendar, day agenda, reservation row, week strip, reservation details
 │       ├── services/     API calls, conflict checks, permissions
 │       ├── store/        reservations store
 │       └── models/
@@ -86,5 +87,13 @@ Rules:
 - Imports across areas use the aliases `@core/*`, `@shared/*` and `@features/*`; inside one area they stay relative.
 - API types come from the backend contract (`reservation-api/openapi.yaml`). After a change there run `npm run api:types`
   (default source: the sibling `reservation-api` folder; a path or URL can be passed after `--`) and commit the generated file.
+
+## Installable app (PWA)
+
+Production builds include a service worker (`ngsw-config.json`) and `public/manifest.webmanifest`:
+the app can be installed from the browser (button in the settings panel, on iOS: Share → Add to Home Screen),
+starts without a connection and shows the last downloaded reservations (`GET /reservations`, network first, 7 days).
+Cached API answers are removed on logout. A new version is applied at the next page change.
+The service worker is off in `ng serve`; to try it, build (`npm run build:mock`) and serve `dist/res-app/browser`.
 
 Work in progress and backend requirements: [docs/PROGRESS.md](docs/PROGRESS.md).
