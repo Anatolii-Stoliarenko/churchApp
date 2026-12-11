@@ -17,6 +17,7 @@
                     <button type="button" appButton size="icon" (click)="moveMonth(-1)" [attr.aria-label]="'common.prevMonth' | t">
                         <app-icon name="chevronLeft" [size]="18" />
                     </button>
+                    <app-month-picker [month]="selectedDay()" (pick)="goToMonth($event)" />
                     <button type="button" appButton size="icon" (click)="moveMonth(1)" [attr.aria-label]="'common.nextMonth' | t">
                         <app-icon name="chevronRight" [size]="18" />
                     </button>

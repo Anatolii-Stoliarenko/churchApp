@@ -9,13 +9,14 @@ import { STORAGE_KEYS } from '../../config/storage-keys';
 import { environment } from '../../../../environments/environment';
 import { VERSION } from '../../../../environments/version';
 import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
+import { RouterLink } from '@angular/router';
 import { SegmentedComponent } from '@shared/ui/molecules/segmented/segmented.component';
 import { PwaService } from '../../pwa/pwa.service';
 
 @Component({
     selector: 'app-settings-menu',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [SegmentedComponent, ButtonComponent, TranslatePipe, IconComponent],
+    imports: [RouterLink, SegmentedComponent, ButtonComponent, TranslatePipe, IconComponent],
     host: {
         '(document:click)': 'onDocumentClick($event)',
         '(document:keydown.escape)': 'open.set(false)',

@@ -74,6 +74,11 @@
             </button>
         }
 
+        <a routerLink="/install" appButton variant="ghost" block (click)="open.set(false)">
+            <app-icon name="phone" [size]="16" />
+            {{ 'pwa.guide' | t }}
+        </a>
+
         <footer class="panel__footer">
             <span>{{ 'settings.version' | t: { version } }}</span>
             @if (mock) {

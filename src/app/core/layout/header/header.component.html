@@ -16,9 +16,9 @@
 
     <div class="actions">
         @if (user()) {
-            <a routerLink="/book" appButton variant="primary" class="book">
+            <a routerLink="/book" appButton variant="primary" class="book" [attr.aria-label]="'nav.book' | t" [attr.title]="'nav.book' | t">
                 <app-icon name="plus" [size]="18" [stroke]="2.4" />
-                {{ 'nav.book' | t }}
+                <span class="book__label">{{ 'nav.book' | t }}</span>
             </a>
         }
         <app-settings-menu />
@@ -60,11 +60,6 @@
         <app-icon name="list" [size]="22" />
         <span>{{ 'nav.list' | t }}</span>
     </a>
-    @if (user()) {
-        <a routerLink="/book" routerLinkActive="is-active" class="fab" [attr.aria-label]="'nav.book' | t">
-            <app-icon name="plus" [size]="26" [stroke]="2.4" />
-        </a>
-    }
     @if (isAdmin()) {
         <a routerLink="/admin" routerLinkActive="is-active" ariaCurrentWhenActive="page">
             <app-icon name="users" [size]="22" />

@@ -1,10 +1,11 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { SwUpdate } from '@angular/service-worker';
 import { filter } from 'rxjs';
 
-import { I18nService } from '../i18n/i18n.service';
-import { ToastService } from '../services/toast.service';
+/** Network Information API (Chrome, Android); Safari and Firefox do not have it. */
+interface NetworkInformation extends EventTarget {
+    effectiveType?: 'slow-2g' | '2g' | '3g' | '4g';
+}
 
 /** Chrome / Edge / Android event fired when the app may be installed. */
 interface InstallPromptEvent extends Event {
@@ -13,23 +14,30 @@ interface InstallPromptEvent extends Event {
 }
 
 /**
- * Installable app: connection state, the install prompt and updates of the service worker.
- * A new version is applied at the next page change, so nobody loses a half-filled form.
+ * Installable app: connection state (offline, slow), the install prompt and updates of the service worker.
+ * A new version is applied only when the user asks for it, so nobody loses a half-filled form.
  */
+/** An API answer slower than this marks the connection as slow; one faster than FAST_MS clears it. */
+export const SLOW_MS = 4000;
+const FAST_MS = 1500;
+
 @Injectable({ providedIn: 'root' })
 export class PwaService {
     private readonly _updates = inject(SwUpdate);
-    private readonly _router = inject(Router);
-    private readonly _toast = inject(ToastService);
-    private readonly _i18n = inject(I18nService);
 
     readonly online = signal(navigator.onLine);
+    /** The browser reports a 2G-class network, or API answers take long (see connectionInterceptor). */
+    readonly slow = computed(() => this.online() && (this._slowNetwork() || this._slowRequests()));
+    /** A new version is downloaded and waits for a reload. */
+    readonly updateReady = signal(false);
     /** True while the browser offers installation (not on iOS: there it is Share → Add to Home Screen). */
     readonly canInstall = signal(false);
     readonly installed = signal(matchMedia('(display-mode: standalone)').matches);
 
     private _prompt: InstallPromptEvent | null = null;
-    private _updateReady = false;
+    private readonly _connection = (navigator as Navigator & { connection?: NetworkInformation }).connection;
+    private readonly _slowNetwork = signal(this._isSlowNetwork());
+    private readonly _slowRequests = signal(false);
 
     constructor() {
         const onOnline = () => this.online.set(true);
@@ -48,7 +56,10 @@ export class PwaService {
         addEventListener('offline', onOffline);
         addEventListener('beforeinstallprompt', onPrompt);
         addEventListener('appinstalled', onInstalled);
+        const onNetwork = () => this._slowNetwork.set(this._isSlowNetwork());
+        this._connection?.addEventListener('change', onNetwork);
         inject(DestroyRef).onDestroy(() => {
+            this._connection?.removeEventListener('change', onNetwork);
             removeEventListener('online', onOnline);
             removeEventListener('offline', onOffline);
             removeEventListener('beforeinstallprompt', onPrompt);
@@ -56,16 +67,35 @@ export class PwaService {
         });
 
         if (!this._updates.isEnabled) return;
-        this._updates.versionUpdates.pipe(filter(event => event.type === 'VERSION_READY')).subscribe(() => {
-            this._updateReady = true;
-            this._toast.info(this._i18n.t('pwa.updateReady'));
-        });
+        this._updates.versionUpdates.pipe(filter(event => event.type === 'VERSION_READY')).subscribe(() => this.updateReady.set(true));
         this._updates.unrecoverable.subscribe(() => location.reload());
-        this._router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
-            if (this._updateReady) location.reload();
+        // A version check when the app comes back to the foreground (an installed app stays open for days).
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') this._check();
         });
         // An open app checks for a new version every hour.
-        setInterval(() => this._updates.checkForUpdate().catch(() => undefined), 60 * 60 * 1000);
+        setInterval(() => this._check(), 60 * 60 * 1000);
+    }
+
+    /** Loads the new version now. */
+    async applyUpdate(): Promise<void> {
+        await this._updates.activateUpdate().catch(() => undefined);
+        location.reload();
+    }
+
+    /** Called by the HTTP interceptor: an API answer took this long (or is still waiting after that long). */
+    reportLatency(ms: number): void {
+        if (ms >= SLOW_MS) this._slowRequests.set(true);
+        else if (ms < FAST_MS) this._slowRequests.set(false);
+    }
+
+    private _check(): void {
+        if (this._updates.isEnabled) this._updates.checkForUpdate().catch(() => undefined);
+    }
+
+    private _isSlowNetwork(): boolean {
+        const type = this._connection?.effectiveType;
+        return type === 'slow-2g' || type === '2g';
     }
 
     async install(): Promise<void> {

@@ -93,7 +93,9 @@ Rules:
 Production builds include a service worker (`ngsw-config.json`) and `public/manifest.webmanifest`:
 the app can be installed from the browser (button in the settings panel, on iOS: Share → Add to Home Screen),
 starts without a connection and shows the last downloaded reservations (`GET /reservations`, network first, 7 days).
-Cached API answers are removed on logout. A new version is applied at the next page change.
+A bar under the header says when there is no connection or it is slow (2G reported by the browser, or API answers over 4 s).
+Instructions per platform are on `/install` (link in the settings panel).
+Cached API answers are removed on logout. A new version shows a window with “Reload” (or “Later”); it is checked hourly and when the app returns to the foreground.
 The service worker is off in `ng serve`; to try it, build (`npm run build:mock`) and serve `dist/res-app/browser`.
 
 Work in progress and backend requirements: [docs/PROGRESS.md](docs/PROGRESS.md).

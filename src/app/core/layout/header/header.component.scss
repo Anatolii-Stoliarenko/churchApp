@@ -6,7 +6,7 @@
     display: flex;
     align-items: center;
     gap: 28px;
-    padding: 0 24px;
+    padding: var(--safe-top) max(24px, var(--safe-right)) 0 max(24px, var(--safe-left));
     background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
@@ -111,12 +111,23 @@
 
 @media (max-width: 767px) {
     .header {
-        padding: 0 16px;
+        padding: var(--safe-top) max(16px, var(--safe-right)) 0 max(16px, var(--safe-left));
         gap: 12px;
     }
 
+    // Only the plus stays: the bottom bar has no room for a fifth item.
+    .book {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .book__label {
+        display: none;
+    }
+
     .nav,
-    .book,
     .account,
     .login {
         display: none;
@@ -129,7 +140,7 @@
         right: 0;
         bottom: 0;
         height: var(--bottom-nav-height);
-        padding-bottom: env(safe-area-inset-bottom);
+        padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
         display: flex;
         align-items: center;
         justify-content: space-around;
@@ -153,22 +164,6 @@
             &.is-active {
                 color: var(--accent);
                 font-weight: 600;
-            }
-        }
-
-        .fab {
-            width: 52px;
-            min-width: 52px;
-            height: 52px;
-            margin-top: -22px;
-            justify-content: center;
-            border-radius: 18px;
-            background: var(--accent);
-            color: var(--accent-contrast);
-            box-shadow: var(--shadow-lg);
-
-            &.is-active {
-                color: var(--accent-contrast);
             }
         }
     }

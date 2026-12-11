@@ -82,6 +82,8 @@ Kolejność: merge back → wdrożenie API → `GET /health` i `GET /reservation
 12. ✅ PWA: instalacja, start bez sieci, ostatnie rezerwacje offline, pasek „brak połączenia”, aktualizacja przy następnym przejściu.
 13. ✅ Telefon: grafik zawsze w widoku miesiąca, dotknięty dzień pokazuje listę rezerwacji pod kalendarzem; widok dnia z godzinami na tablecie i desktopie.
 14. ✅ Signal Store (`@ngrx/signals`) zamiast klasycznego NgRx: `AuthStore` i `ReservationsStore`; usunięte akcje, reducery, efekty, selektory oraz `@ngrx/store`, `@ngrx/effects`, `@ngrx/store-devtools`. Sesja odtwarzana przy tworzeniu store, przeładowanie danych po zmianie użytkownika przez `effect`.
+15. ✅ Telefon: safe area u góry i na dole (iPhone), przycisk „Zarezerwuj” jako plus w nagłówku zamiast w dolnym pasku, wybór miesiąca i roku w kalendarzu.
+16. ✅ PWA: paski „brak internetu” i „słabe połączenie”, okienko „Nowa wersja – Przeładuj”, strona `/install` z instrukcją dla iPhone, Androida i komputera.
 
 ## 4. Zadania do backendu
 

@@ -41,6 +41,11 @@ export const routes: Routes = [
         loadComponent: () => import('@features/auth/pages/auth/auth.page').then(m => m.AuthPage),
     },
     {
+        path: 'install',
+        title: 'pwa.guide',
+        loadComponent: () => import('./pages/install/install.page').then(m => m.InstallPage),
+    },
+    {
         path: '**',
         title: 'notFound.title',
         loadComponent: () => import('./pages/not-found/not-found.page').then(m => m.NotFoundPage),

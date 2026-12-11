@@ -9,8 +9,15 @@
     --radius-lg: 14px;
     --radius-xl: 20px;
 
-    --header-height: 64px;
-    --bottom-nav-height: 68px;
+    // Notch, status bar and home indicator (iPhone; the viewport uses viewport-fit=cover).
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+
+    // Bar heights include the safe areas, so everything placed against them stays clear too.
+    --header-height: calc(64px + var(--safe-top));
+    --bottom-nav-height: calc(68px + var(--safe-bottom));
     --hour-height: 44px;
 
     // Accent defaults (amber); overridden at runtime by ThemeService.

@@ -13,6 +13,7 @@ import { DayGridComponent, SlotPick } from '../../ui/day-grid/day-grid.component
 import { ReservationDetailsComponent } from '../../ui/reservation-details/reservation-details.component';
 import { MonthCalendarComponent } from '../../ui/month-calendar/month-calendar.component';
 import { DayAgendaComponent } from '../../ui/day-agenda/day-agenda.component';
+import { MonthPickerComponent } from '../../ui/month-picker/month-picker.component';
 import { mediaQuery, PHONE_QUERY } from '@shared/utils/media-query';
 import { IconComponent } from '@shared/ui/atoms/icon/icon.component';
 import { ButtonComponent } from '@shared/ui/atoms/button/button.component';
@@ -40,6 +41,7 @@ const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
         DayGridComponent,
         MonthCalendarComponent,
         DayAgendaComponent,
+        MonthPickerComponent,
         ReservationDetailsComponent,
     ],
     templateUrl: './schedule.page.html',
@@ -117,9 +119,12 @@ export class SchedulePage {
         const date = parseDayString(this.selectedDay());
         date.setDate(1);
         date.setMonth(date.getMonth() + step);
-        const first = toDayString(date);
-        // Back in the current month the day list shows today, not the 1st.
-        this.selectDay(first.slice(0, 7) === todayString().slice(0, 7) ? todayString() : first);
+        this.goToMonth(toDayString(date).slice(0, 7));
+    }
+
+    /** 'yyyy-MM'; back in the current month the day list shows today, not the 1st. */
+    goToMonth(month: string): void {
+        this.selectDay(month === todayString().slice(0, 7) ? todayString() : `${month}-01`);
     }
 
     goToday(): void {
