@@ -13,3 +13,5 @@ export const loadingReservationsSelector = createSelector(selectReservationsStat
 export const loadingUpdateReservationsSelector = createSelector(selectReservationsState, (state: ReservationState) => state.updateReservationLoading);
 
 export const coverageSelector = createSelector(selectReservationsState, (state: ReservationState) => state.coverage);
+
+export const revisionSelector = createSelector(selectReservationsState, (state: ReservationState) => state.revision);

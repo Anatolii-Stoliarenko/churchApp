@@ -6,6 +6,7 @@ import { environment } from '../../../environments/environment';
 import { STORAGE_KEYS } from '../config/storage-keys';
 import { StorageService } from '../services/storage.service';
 import { rangesOverlap } from '../utils/date.utils';
+import { normalize } from '../utils/text.utils';
 import { createSeedDb, MOCK_DB_VERSION, MockDb, MockUser } from './mock-db';
 import { FetchedReservationModel, PLACES, ReservationStatus, ReservationType, STATUSES } from '../../reservations/models/reservations.model';
 import { LoginInterface, RegisterInterface, UpdateUserPayload, UserAccount, UserRole } from '../../auth/models/auth.model';
@@ -57,10 +58,30 @@ function route(req: HttpRequest<unknown>, path: string, db: MockDb, save: () => 
             const query = new URL(req.urlWithParams).searchParams;
             const from = query.get('from');
             const to = query.get('to');
-            const reservations = db.reservations
+            const list = (key: string) => (query.get(key) ?? '').split(',').filter(Boolean);
+            const [places, types, statuses] = [list('place'), list('type'), list('status')];
+            const mine = query.get('mine') === '1' && auth.user ? auth.user.id : null;
+            const text = normalize((query.get('q') ?? '').trim());
+            const direction = query.get('order') === 'desc' ? -1 : 1;
+            const matching = db.reservations
                 .filter(r => (!from || r.date >= from) && (!to || r.date <= to))
+                .filter(r => !places.length || places.includes(r.place))
+                .filter(r => !types.length || types.includes(r.type ?? 'Other'))
+                .filter(r => statuses.length !== 1 || (statuses[0] === 'Approved') === (r.status === 'Approved'))
+                .filter(r => !mine || r.user.id === mine)
+                .filter(r => !text || normalize([r.comments, r.user.name, r.place, auth.user ? r.user.email : ''].join(' ')).includes(text))
+                .sort((a, b) => direction * (a.date.localeCompare(b.date) || a.startHour.localeCompare(b.startHour)))
                 .map(r => (auth.user ? r : { ...r, user: { ...r.user, email: '' } }));
-            return ok({ reservations, message: 'Successfully downloaded reservations' });
+            if (!query.has('limit')) return ok({ reservations: matching, message: 'Successfully downloaded reservations' });
+            const limit = Math.min(100, Math.max(1, Number(query.get('limit')) || 50));
+            const offset = Math.max(0, Number(query.get('offset')) || 0);
+            const reservations = matching.slice(offset, offset + limit);
+            return ok({
+                reservations,
+                total: matching.length,
+                hasMore: offset + reservations.length < matching.length,
+                message: 'Successfully downloaded reservations',
+            });
         }
         if (!auth.user) return fail(auth.status, auth.error);
         const user = auth.user;

@@ -161,6 +161,7 @@ export const PL = {
         },
         place: 'Sala',
         mine: 'Tylko moje',
+        more: 'Pokaż więcej ({{shown}} z {{total}})',
         clear: 'Wyczyść filtry',
         empty: 'Brak rezerwacji dla wybranych filtrów.',
     },

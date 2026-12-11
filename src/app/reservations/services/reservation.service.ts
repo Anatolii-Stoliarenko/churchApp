@@ -17,6 +17,7 @@ import {
     PlaceType,
     ReservationModel,
     ReservationStatus,
+    ReservationListQuery,
     ResponseReservationModel,
     updateReservationInterface,
 } from '../models/reservations.model';
@@ -45,14 +46,6 @@ export class ReservationService {
         this._load({ from: monthStart(missing[0]), to: monthEnd(missing[missing.length - 1]) });
     }
 
-    /** Loads everything from the month of `day` onward (upcoming reservations). */
-    ensureFrom(day: string): void {
-        const coverage = this._coverage();
-        const month = monthOf(day);
-        if (coverage.all || (coverage.openFrom && coverage.openFrom <= month)) return;
-        this._load({ from: monthStart(month) });
-    }
-
     /** Loads every reservation (past ones, statistics). */
     ensureAll(): void {
         if (!this._coverage().all) this._load({});
@@ -66,6 +59,21 @@ export class ReservationService {
     getReservations(range: DateRange = {}): Observable<ResponseReservationModel> {
         const query = new URLSearchParams(Object.entries(range).filter(([, value]) => !!value)).toString();
         return this._api.get(query ? `reservations?${query}` : 'reservations');
+    }
+
+    /** One page of the list; filters, search and sorting are done by the API. */
+    getPage(query: ReservationListQuery, offset: number, limit: number): Observable<ResponseReservationModel> {
+        const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+        for (const [key, value] of Object.entries(query)) {
+            if (Array.isArray(value)) {
+                if (value.length) params.set(key, value.join(','));
+            } else if (value === true) {
+                params.set(key, '1');
+            } else if (value) {
+                params.set(key, String(value));
+            }
+        }
+        return this._api.get(`reservations?${params}`);
     }
 
     addReservation(reservation: CreateReservationModel): Observable<ApiResponse> {

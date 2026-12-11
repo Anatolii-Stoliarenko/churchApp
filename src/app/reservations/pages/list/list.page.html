@@ -2,7 +2,7 @@
     <header class="page-head">
         <div>
             <h1>{{ 'list.title' | t }}</h1>
-            <p class="page-head__sub">{{ 'list.count' | t: { count: filtered().length } }}</p>
+            <p class="page-head__sub">@if (loading() && !items().length) { {{ 'common.loading' | t }} } @else { {{ 'list.count' | t: { count: total() } }} }</p>
         </div>
         <div class="page-head__actions">
             <label class="search">
@@ -106,6 +106,14 @@
                 @if (activeFilters() || search()) {
                 <button type="button" class="btn btn--sm" (click)="clearFilters()">{{ 'list.clear' | t }}</button>
                 } }
+            </div>
+            } @if (items().length) {
+            <div #sentinel class="more">
+                @if (loading()) {
+                <span class="muted">{{ 'common.loading' | t }}</span>
+                } @else if (hasMore()) {
+                <button type="button" class="btn btn--sm" (click)="loadMore()">{{ 'list.more' | t: { shown: items().length, total: total() } }}</button>
+                }
             </div>
             }
         </div>

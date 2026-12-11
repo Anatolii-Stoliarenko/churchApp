@@ -76,6 +76,7 @@ Kolejność: merge back → wdrożenie API → `GET /health` i `GET /reservation
 6. ✅ Widok miesiąca w grafiku – domyślny (przełącznik Miesiąc / Dzień, `?view=day` dla dnia).
 7. ✅ Ładowanie po miesiącach: grafik pobiera tylko oglądany miesiąc (tydzień – 1 lub 2 miesiące), lista „Nadchodzące/7/30 dni” od bieżącego miesiąca, „Minione/Wszystkie” i panel „Użytkownicy” całość. Pobrane miesiące nie są pobierane drugi raz; po zmianie odświeżany jest tylko pobrany zakres. API: indeks na `date`.
 8. ✅ Rok w nagłówkach dni na liście.
+9. ✅ Lista stronicowana na serwerze: po 50 rekordów, kolejne dociągane przy przewijaniu (lub przyciskiem „Pokaż więcej”). Filtry, szukanie (bez względu na polskie znaki) i sortowanie robi API: `GET /reservations?limit=&offset=&order=&place=&type=&status=&mine=&q=` zwraca też `total` i `hasMore`.
 
 ## 4. Zadania do backendu
 

@@ -155,6 +155,7 @@ export const EN: Translations = {
         },
         place: 'Room',
         mine: 'Only mine',
+        more: 'Show more ({{shown}} of {{total}})',
         clear: 'Clear filters',
         empty: 'No reservations match the filters.',
     },

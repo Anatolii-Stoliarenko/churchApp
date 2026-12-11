@@ -99,6 +99,21 @@ export interface BookingConflict {
 export interface ResponseReservationModel {
     reservations: FetchedReservationModel[];
     message: string;
+    /** Only in paged responses (?limit=). */
+    total?: number;
+    hasMore?: boolean;
+}
+
+/** Query of the paged list (GET /reservations?limit=). */
+export interface ReservationListQuery {
+    from?: string;
+    to?: string;
+    order?: 'asc' | 'desc';
+    place?: string[];
+    type?: string[];
+    status?: string[];
+    mine?: boolean;
+    q?: string;
 }
 
 export interface ApiResponse {

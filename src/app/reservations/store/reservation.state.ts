@@ -20,6 +20,8 @@ export interface ReservationState {
     selectedDay: string | null;
     reservations: FetchedReservationModel[] | null;
     coverage: Coverage;
+    /** Grows after every saved change, so views with their own data (the list) can refresh. */
+    revision: number;
     /** Number of GET requests in flight. */
     pending: number;
     loading: boolean;
@@ -34,6 +36,7 @@ export const initialReserveState: ReservationState = {
     selectedDay: null,
     reservations: null,
     coverage: emptyCoverage,
+    revision: 0,
     pending: 0,
     loading: false,
     updateReservationLoading: false,

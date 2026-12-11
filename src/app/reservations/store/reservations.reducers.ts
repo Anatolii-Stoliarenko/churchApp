@@ -62,7 +62,7 @@ export const reservationReducer = createReducer<ReservationState>(
         ReservationActions.addReservationsSuccess,
         ReservationActions.updateReservationsSuccess,
         ReservationActions.deleteReservationsSuccess,
-        (state, { message }) => ({ ...state, updateReservationLoading: false, message }),
+        (state, { message }) => ({ ...state, updateReservationLoading: false, message, revision: state.revision + 1 }),
     ),
     on(
         ReservationActions.addReservationsFailure,
