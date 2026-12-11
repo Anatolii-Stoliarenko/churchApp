@@ -1,5 +1,10 @@
 <header class="header">
-    <a routerLink="/schedule" class="brand">{{ 'app.name' | t }} <span class="brand__accent">{{ 'app.nameAccent' | t }}</span></a>
+    <a routerLink="/schedule" class="brand"
+        ><span class="brand-logo" aria-hidden="true"></span
+        ><span
+            >{{ 'app.name' | t }} <span class="brand__accent">{{ 'app.nameAccent' | t }}</span></span
+        ></a
+    >
 
     <nav class="nav" [attr.aria-label]="'nav.main' | t">
         <a routerLink="/schedule" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ 'nav.schedule' | t }}</a>

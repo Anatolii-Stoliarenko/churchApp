@@ -349,3 +349,18 @@ input[type='date'].input {
         background-position: -200% 0;
     }
 }
+
+// Seventh-day Adventist Church logo (public/logo2.png). Original colours in the light theme;
+// in the dark theme the same shape in the text colour, because the dark green would disappear.
+.brand-logo {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1.4em;
+    aspect-ratio: 787 / 699;
+    background: url('/logo2.png') center / contain no-repeat;
+}
+
+:root:not([data-theme='light']) .brand-logo {
+    background: var(--text);
+    mask: url('/logo2.png') center / contain no-repeat;
+}
